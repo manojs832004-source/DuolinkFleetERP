@@ -19,17 +19,24 @@ namespace DuolinkERP.Api.Controllers
         {
             if (dto == null || string.IsNullOrWhiteSpace(dto.MaintenanceLogId))
             {
-                return BadRequest();
+                return BadRequest("Invalid DTO");
             }
 
-            var success = await _maintenanceService.CompleteMaintenanceEventAsync(dto.MaintenanceLogId, CompanyId);
-
-            if (!success)
+            try
             {
-                return NotFound();
-            }
+                var success = await _maintenanceService.CompleteMaintenanceEventAsync(dto.MaintenanceLogId, CompanyId);
 
-            return Ok();
+                if (!success)
+                {
+                    return NotFound("Maintenance log not found.");
+                }
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Error = ex.Message, StackTrace = ex.StackTrace, InnerException = ex.InnerException?.Message });
+            }
         }
     }
 }

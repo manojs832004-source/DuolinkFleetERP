@@ -26,6 +26,44 @@ namespace DuolinkERP.Api.Controllers
                 .ToListAsync();
         }
 
+        [HttpGet("estimate")]
+        public async Task<ActionResult<IEnumerable<Payroll>>> GetPayrollEstimate()
+        {
+            var drivers = await _context.Drivers
+                .Where(d => d.CompanyId == CompanyId && d.Status == "Active")
+                .ToListAsync();
+
+            var completedTrips = await _context.Trips
+                .Where(t => t.CompanyId == CompanyId && t.Status == "Completed")
+                .ToListAsync();
+
+            var estimates = new List<Payroll>();
+
+            foreach (var driver in drivers)
+            {
+                var driverName = $"{driver.FirstName} {driver.LastName}";
+                var driverTripsCount = completedTrips.Count(t => t.AssignedDriver == driverName);
+                
+                decimal baseSalary = 3000m;
+                decimal tripBonus = driverTripsCount * 50m;
+                decimal netPay = baseSalary + tripBonus;
+
+                estimates.Add(new Payroll
+                {
+                    Id = $"est-{driver.Id}",
+                    CompanyId = CompanyId,
+                    EmployeeName = driverName,
+                    Role = "Driver",
+                    BaseSalary = baseSalary,
+                    Advances = tripBonus,
+                    Deductions = 0m,
+                    NetPay = netPay
+                });
+            }
+
+            return estimates;
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<Payroll>> GetPayroll(string id)
         {

@@ -22,6 +22,47 @@ namespace backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DuolinkERP.Api.Models.AssetHandover", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConditionNotes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HandoverFromDriverId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("HandoverToDriverId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Shift")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("VehicleId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("AssetHandovers");
+                });
+
             modelBuilder.Entity("DuolinkERP.Api.Models.Company", b =>
                 {
                     b.Property<string>("Id")
@@ -137,7 +178,14 @@ namespace backend.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text");
 
+                    b.Property<string>("AssignedVehicleId")
+                        .HasColumnType("text");
+
                     b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -149,7 +197,14 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("LicenseExpiry")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("LicenseNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Phone")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -197,6 +252,40 @@ namespace backend.Migrations
                     b.HasIndex("CompanyId");
 
                     b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("DuolinkERP.Api.Models.FuelLog", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("LitersFilled")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("OdometerReading")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("TotalCost")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("VehicleId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("FuelLogs");
                 });
 
             modelBuilder.Entity("DuolinkERP.Api.Models.Invoice", b =>
@@ -305,7 +394,19 @@ namespace backend.Migrations
                     b.Property<string>("CurrentAssignmentId")
                         .HasColumnType("text");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("MachineType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Phone")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -378,6 +479,40 @@ namespace backend.Migrations
                     b.ToTable("Subscriptions");
                 });
 
+            modelBuilder.Entity("DuolinkERP.Api.Models.TelematicsHardware", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("IMEI")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SimNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("VehicleId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("TelematicsHardwares");
+                });
+
             modelBuilder.Entity("DuolinkERP.Api.Models.Trip", b =>
                 {
                     b.Property<string>("Id")
@@ -421,6 +556,38 @@ namespace backend.Migrations
                     b.ToTable("Trips");
                 });
 
+            modelBuilder.Entity("DuolinkERP.Api.Models.TyreRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AxlePosition")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("InstallationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("TreadDepth")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("VehicleId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("TyreRecords");
+                });
+
             modelBuilder.Entity("DuolinkERP.Api.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -453,13 +620,19 @@ namespace backend.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text");
 
+                    b.Property<string>("AssignedDriver")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("CompanyId")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("LicensePlate")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<DateTime?>("FcExpiry")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("InsuranceExpiry")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Make")
                         .IsRequired()
@@ -469,11 +642,24 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("PermitExpiry")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PollutionExpiry")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RcExpiry")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("VehicleNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("VehicleType")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -520,6 +706,25 @@ namespace backend.Migrations
                     b.ToTable("Vendors");
                 });
 
+            modelBuilder.Entity("DuolinkERP.Api.Models.AssetHandover", b =>
+                {
+                    b.HasOne("DuolinkERP.Api.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DuolinkERP.Api.Models.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("DuolinkERP.Api.Models.Customer", b =>
                 {
                     b.HasOne("DuolinkERP.Api.Models.Company", "Company")
@@ -562,6 +767,25 @@ namespace backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("DuolinkERP.Api.Models.FuelLog", b =>
+                {
+                    b.HasOne("DuolinkERP.Api.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DuolinkERP.Api.Models.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("DuolinkERP.Api.Models.Invoice", b =>
@@ -616,6 +840,25 @@ namespace backend.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("DuolinkERP.Api.Models.TelematicsHardware", b =>
+                {
+                    b.HasOne("DuolinkERP.Api.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DuolinkERP.Api.Models.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("DuolinkERP.Api.Models.Trip", b =>
                 {
                     b.HasOne("DuolinkERP.Api.Models.Company", "Company")
@@ -625,6 +868,25 @@ namespace backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("DuolinkERP.Api.Models.TyreRecord", b =>
+                {
+                    b.HasOne("DuolinkERP.Api.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DuolinkERP.Api.Models.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Vehicle");
                 });
 
             modelBuilder.Entity("DuolinkERP.Api.Models.User", b =>

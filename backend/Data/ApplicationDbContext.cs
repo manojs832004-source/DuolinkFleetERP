@@ -27,7 +27,10 @@ namespace DuolinkERP.Api.Data
         public DbSet<MaintenanceLog> MaintenanceLogs { get; set; }
         public DbSet<Document> Documents { get; set; }
         public DbSet<Vendor> Vendors { get; set; }
-
+        public DbSet<FuelLog> FuelLogs { get; set; }
+        public DbSet<TyreRecord> TyreRecords { get; set; }
+        public DbSet<TelematicsHardware> TelematicsHardwares { get; set; }
+        public DbSet<AssetHandover> AssetHandovers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -45,6 +48,10 @@ namespace DuolinkERP.Api.Data
             modelBuilder.Entity<MaintenanceLog>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
             modelBuilder.Entity<Document>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
             modelBuilder.Entity<Vendor>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
+            modelBuilder.Entity<FuelLog>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
+            modelBuilder.Entity<TyreRecord>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
+            modelBuilder.Entity<TelematicsHardware>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
+            modelBuilder.Entity<AssetHandover>().HasQueryFilter(e => string.IsNullOrEmpty(_currentCompanyId) || e.CompanyId == _currentCompanyId);
         }
     }
 }

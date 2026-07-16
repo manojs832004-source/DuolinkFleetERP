@@ -60,28 +60,61 @@ namespace DuolinkERP.Api.Controllers
                 return BadRequest();
             }
 
-            trip.CompanyId = CompanyId;
-            trip.Company = null!;
+            var strategy = _context.Database.CreateExecutionStrategy();
 
-            _context.Entry(trip).State = EntityState.Modified;
+            return await strategy.ExecuteAsync<IActionResult>(async () =>
+            {
+                using var transaction = await _context.Database.BeginTransactionAsync();
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!TripExists(id))
+                try
                 {
-                    return NotFound();
+                    var existingTrip = await _context.Trips.FirstOrDefaultAsync(t => t.Id == id && t.CompanyId == CompanyId);
+                    if (existingTrip == null)
+                    {
+                        return NotFound();
+                    }
+
+                    bool newlyCompleted = existingTrip.Status != "Completed" && trip.Status == "Completed";
+
+                    existingTrip.TripId = trip.TripId;
+                    existingTrip.CustomerId = trip.CustomerId;
+                    existingTrip.CustomerName = trip.CustomerName;
+                    existingTrip.AssignedVehicle = trip.AssignedVehicle;
+                    existingTrip.AssignedDriver = trip.AssignedDriver;
+                    existingTrip.Status = trip.Status;
+                    existingTrip.DateOfExecution = trip.DateOfExecution;
+
+                    if (newlyCompleted)
+                    {
+                        decimal baseAmount = 500m;
+                        decimal taxAmount = baseAmount * 0.18m;
+                        decimal totalAmount = baseAmount + taxAmount;
+
+                        var invoice = new Invoice
+                        {
+                            CompanyId = CompanyId,
+                            CustomerName = existingTrip.CustomerName,
+                            InvoiceDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                            DueDate = DateTime.UtcNow.AddDays(30).ToString("yyyy-MM-dd"),
+                            Amount = totalAmount,
+                            AmountPaid = 0m,
+                            Status = "Draft"
+                        };
+
+                        await _context.Invoices.AddAsync(invoice);
+                    }
+
+                    await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    return NoContent();
                 }
-                else
+                catch
                 {
+                    await transaction.RollbackAsync();
                     throw;
                 }
-            }
-
-            return NoContent();
+            });
         }
 
         [HttpDelete("{id}")]

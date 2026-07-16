@@ -83,12 +83,12 @@ export default function MaintenanceModulePage({ company_id }: MaintenanceModuleP
 
       const payload = {
         assetId,
-        assetType: metrics.find((m: any) => m.id === assetId)?.type === 'Heavy' ? 'Heavy Machinery' : 'Standard',
-        eventType: category,
+        assetType: (metrics.find((m: any) => m.id === assetId)?.type === 'Heavy' ? 'Heavy Machinery' : 'Standard') as 'Standard' | 'Heavy Machinery',
+        eventType: category as 'Repair' | 'Service' | 'Breakdown',
         vendorId: finalVendorId,
         date,
         totalCost: parseFloat(cost) || 0,
-        status: 'Scheduled',
+        status: 'Scheduled' as const,
         description: 'Logged from Maintenance Module UI'
       }
 

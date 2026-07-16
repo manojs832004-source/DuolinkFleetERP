@@ -22,42 +22,47 @@ namespace DuolinkERP.Api.Services
 
         public async Task<bool> CompleteMaintenanceEventAsync(string maintenanceLogId, string companyId)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
-
-            try
+            var strategy = _context.Database.CreateExecutionStrategy();
+            
+            return await strategy.ExecuteAsync(async () =>
             {
-                var log = await _context.MaintenanceLogs
-                    .Include(l => l.Vendor)
-                    .FirstOrDefaultAsync(l => l.Id == maintenanceLogId && l.CompanyId == companyId);
+                using var transaction = await _context.Database.BeginTransactionAsync();
 
-                if (log == null)
+                try
                 {
-                    return false;
+                    var log = await _context.MaintenanceLogs
+                        .Include(l => l.Vendor)
+                        .FirstOrDefaultAsync(l => l.Id == maintenanceLogId && l.CompanyId == companyId);
+
+                    if (log == null)
+                    {
+                        return false;
+                    }
+
+                    log.Status = "Completed";
+
+                    var expense = new Expense
+                    {
+                        CompanyId = companyId,
+                        Amount = log.TotalCost,
+                        SubmittedBy = log.Vendor != null ? log.Vendor.Name : log.VendorId,
+                        Category = "Repairs",
+                        Status = "Pending",
+                        Date = DateTime.UtcNow.ToString("yyyy-MM-dd")
+                    };
+
+                    await _context.Expenses.AddAsync(expense);
+                    await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    return true;
                 }
-
-                log.Status = "Completed";
-
-                var expense = new Expense
+                catch
                 {
-                    CompanyId = companyId,
-                    Amount = log.TotalCost,
-                    SubmittedBy = log.Vendor != null ? log.Vendor.Name : log.VendorId,
-                    Category = "Repairs",
-                    Status = "Pending",
-                    Date = DateTime.UtcNow.ToString("yyyy-MM-dd")
-                };
-
-                await _context.Expenses.AddAsync(expense);
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                return true;
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+                    await transaction.RollbackAsync();
+                    throw;
+                }
+            });
         }
     }
 }

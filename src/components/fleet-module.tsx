@@ -18,11 +18,25 @@ import { buildFleetModuleState } from '../types/fleet'
 import { fetchVehicles, fetchDrivers, fetchOperators } from '../api/services/operations'
 import { apiClient } from '../api/client'
 
+const computeComplianceStatus = (dateString?: string | null): ComplianceStatus => {
+  if (!dateString) return 'Valid'
+  const date = new Date(dateString)
+  const now = new Date()
+  const diffTime = date.getTime() - now.getTime()
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+
+  if (diffDays <= 0) return 'Expired'
+  if (diffDays <= 7) return 'Expiring in 7 Days'
+  if (diffDays <= 15) return 'Expiring in 15 Days'
+  if (diffDays <= 30) return 'Expiring in 30 Days'
+  return 'Valid'
+}
+
 const vehicleStatusVariant = (status: FleetVehicleStatus) =>
   status === 'Available' ? 'success' : status === 'On Trip' ? 'secondary' : 'warning'
 
 const complianceVariant = (status: ComplianceStatus) =>
-  status === 'Valid' ? 'success' : status === 'Expiring Soon' ? 'warning' : 'outline'
+  status === 'Valid' ? 'success' : status === 'Expired' ? 'outline' : 'warning'
 
 const driverStatusVariant = (status: DriverMaster['status']) =>
   status === 'Active' ? 'success' : status === 'Off Duty' ? 'secondary' : 'warning'
@@ -34,7 +48,7 @@ const machineBadgeVariant = (status: OperatorProfile['currentMachineAssignments'
   status === 'Active' ? 'success' : status === 'Queued' ? 'warning' : 'outline'
 
 function expirationFlag(status: ComplianceStatus) {
-  return status === 'Expiring Soon' || status === 'Expired'
+  return status !== 'Valid'
 }
 
 function VehicleDialog({
@@ -55,8 +69,8 @@ function VehicleDialog({
   const [insuranceStatus, setInsuranceStatus] = useState<ComplianceStatus>(vehicle?.insuranceStatus ?? 'Valid')
   const [fcStatus, setFcStatus] = useState<ComplianceStatus>(vehicle?.fcStatus ?? 'Valid')
   const [permitStatus, setPermitStatus] = useState<ComplianceStatus>(vehicle?.permitStatus ?? 'Valid')
+  const [pollutionStatus, setPollutionStatus] = useState<ComplianceStatus>(vehicle?.pollutionStatus ?? 'Valid')
   const [assignedDriver, setAssignedDriver] = useState(vehicle?.assignedDriver ?? '')
-  const [nextServiceDate, setNextServiceDate] = useState(vehicle?.nextServiceDate ?? '')
 
   useEffect(() => {
     if (!open) return
@@ -67,8 +81,8 @@ function VehicleDialog({
     setInsuranceStatus(vehicle?.insuranceStatus ?? 'Valid')
     setFcStatus(vehicle?.fcStatus ?? 'Valid')
     setPermitStatus(vehicle?.permitStatus ?? 'Valid')
+    setPollutionStatus(vehicle?.pollutionStatus ?? 'Valid')
     setAssignedDriver(vehicle?.assignedDriver ?? '')
-    setNextServiceDate(vehicle?.nextServiceDate ?? '')
   }, [open, vehicle])
 
   return (
@@ -91,8 +105,8 @@ function VehicleDialog({
               insuranceStatus,
               fcStatus,
               permitStatus,
+              pollutionStatus,
               assignedDriver: assignedDriver || null,
-              nextServiceDate,
             })
             onOpenChange(false)
           }}
@@ -124,7 +138,7 @@ function VehicleDialog({
               <label className="text-sm font-semibold text-slate-700">Assigned Driver</label>
               <Input value={assignedDriver} onChange={(e) => setAssignedDriver(e.target.value)} />
             </div>
-            {(['rcStatus', 'insuranceStatus', 'fcStatus', 'permitStatus'] as const).map((field) => (
+            {(['rcStatus', 'insuranceStatus', 'fcStatus', 'permitStatus', 'pollutionStatus'] as const).map((field) => (
               <div className="space-y-2" key={field}>
                 <label className="text-sm font-semibold text-slate-700">{field.replace('Status', '').toUpperCase()}</label>
                 <Select
@@ -135,7 +149,9 @@ function VehicleDialog({
                         ? insuranceStatus
                         : field === 'fcStatus'
                           ? fcStatus
-                          : permitStatus
+                          : field === 'permitStatus'
+                            ? permitStatus
+                            : pollutionStatus
                   }
                   onChange={(e) => {
                     const value = e.target.value as ComplianceStatus
@@ -143,18 +159,17 @@ function VehicleDialog({
                     if (field === 'insuranceStatus') setInsuranceStatus(value)
                     if (field === 'fcStatus') setFcStatus(value)
                     if (field === 'permitStatus') setPermitStatus(value)
+                    if (field === 'pollutionStatus') setPollutionStatus(value)
                   }}
                 >
                   <option value="Valid">Valid</option>
-                  <option value="Expiring Soon">Expiring Soon</option>
+                  <option value="Expiring in 30 Days">Expiring in 30 Days</option>
+                  <option value="Expiring in 15 Days">Expiring in 15 Days</option>
+                  <option value="Expiring in 7 Days">Expiring in 7 Days</option>
                   <option value="Expired">Expired</option>
                 </Select>
               </div>
             ))}
-            <div className="space-y-2 sm:col-span-2">
-              <label className="text-sm font-semibold text-slate-700">Next Service Date</label>
-              <Input type="date" value={nextServiceDate} onChange={(e) => setNextServiceDate(e.target.value)} />
-            </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -245,15 +260,15 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
     ]).then(([vehiclesData, driversData, operatorsData]) => {
       const mappedVehicles: VehicleMaster[] = vehiclesData.map((v: any) => ({
         id: v.id,
-        vehicleNumber: v.licensePlate || v.id,
-        vehicleType: v.type || 'Truck',
+        vehicleNumber: v.vehicleNumber || v.id,
+        vehicleType: v.vehicleType || 'Truck',
         status: v.status || 'Available',
-        rcStatus: 'Valid',
-        insuranceStatus: 'Valid',
-        fcStatus: 'Valid',
-        permitStatus: 'Valid',
-        assignedDriver: null,
-        nextServiceDate: '2026-06-30'
+        rcStatus: computeComplianceStatus(v.rcExpiry),
+        insuranceStatus: computeComplianceStatus(v.insuranceExpiry),
+        fcStatus: computeComplianceStatus(v.fcExpiry),
+        permitStatus: computeComplianceStatus(v.permitExpiry),
+        pollutionStatus: computeComplianceStatus(v.pollutionExpiry),
+        assignedDriver: v.assignedDriver || null
       }))
 
       const mappedDrivers: DriverMaster[] = driversData.map((d: any) => ({
@@ -265,7 +280,7 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
         currentAssignedVehicle: null,
         status: d.status || 'Active',
         attendanceSummary: { presentDays: 20, absentDays: 1, lateDays: 1 },
-        salarySummary: { currentMonth: 30000, deductions: 0, netPay: 30000 },
+        salarySummary: { currentMonth: 30000, advances: 0, deductions: 0, netPay: 30000 },
         tripHistory: []
       }))
 
@@ -437,6 +452,7 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
                 <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Insurance</th>
                 <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">FC</th>
                 <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Permit</th>
+                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Pollution</th>
                 <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
               </tr>
             </thead>
@@ -468,6 +484,12 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
                     <Badge variant={complianceVariant(vehicle.permitStatus)} className={expirationFlag(vehicle.permitStatus) ? 'gap-1' : ''}>
                       {vehicle.permitStatus}
                       {expirationFlag(vehicle.permitStatus) ? <AlertTriangle size={12} /> : null}
+                    </Badge>
+                  </td>
+                  <td className="border-b border-violet-50 px-4 py-3">
+                    <Badge variant={complianceVariant(vehicle.pollutionStatus)} className={expirationFlag(vehicle.pollutionStatus) ? 'gap-1' : ''}>
+                      {vehicle.pollutionStatus}
+                      {expirationFlag(vehicle.pollutionStatus) ? <AlertTriangle size={12} /> : null}
                     </Badge>
                   </td>
                   <td className="border-b border-violet-50 px-4 py-3">

@@ -32,7 +32,7 @@ function TelemetryDetailPanel({ vehicle, onClose }: { vehicle: VehicleLocation, 
             <span className="text-xs font-medium text-slate-500">{vehicle.status}</span>
           </div>
         </div>
-        <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 text-slate-400 hover:text-slate-700">
+        <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 text-slate-400 hover:text-slate-700">
           <X size={16} />
         </Button>
       </CardHeader>

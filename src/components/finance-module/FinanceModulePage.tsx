@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Check, X, DollarSign, FileText, Wallet, Search, Banknote } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, X, DollarSign, FileText, Wallet, Search, Banknote, Download } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { type ExpenseRecord, type PayrollEntry, type Invoice } from '../../types/finance'
-import { fetchExpenses, fetchPayroll, fetchInvoices } from '../../api/services/finance'
+import { fetchExpenses, fetchPayrollEstimate, fetchInvoices, updateExpense, payInvoice } from '../../api/services/finance'
 
 interface FinanceModulePageProps {
   company_id: string
@@ -35,6 +35,40 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
   const [activeTab, setActiveTab] = useState('expenses')
   const [expenseFilter, setExpenseFilter] = useState<'All' | ExpenseRecord['status']>('Pending')
   const [searchQuery, setSearchQuery] = useState('')
+  const queryClient = useQueryClient()
+
+  const handleExpenseStatusUpdate = async (expense: ExpenseRecord, newStatus: ExpenseRecord['status']) => {
+    try {
+      await updateExpense(company_id, expense.id, { ...expense, status: newStatus })
+      queryClient.invalidateQueries({ queryKey: ['expenses', company_id] })
+    } catch (error) {
+      console.error('Failed to update expense', error)
+    }
+  }
+
+  const handlePayInvoice = async (invoiceId: string) => {
+    try {
+      await payInvoice(company_id, invoiceId)
+      queryClient.invalidateQueries({ queryKey: ['invoices', company_id] })
+    } catch (error) {
+      console.error('Failed to pay invoice', error)
+    }
+  }
+
+  const handleDownloadPayroll = () => {
+    const csvHeader = 'Employee,Role,Base Salary,Advances,Deductions,Net Pay\n'
+    const csvContent = payroll.map(p => 
+      `${p.employeeName},${p.role},${p.baseSalary},${p.advances},${p.deductions},${p.netPay}`
+    ).join('\n')
+    
+    const blob = new Blob([csvHeader + csvContent], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `payroll_estimate_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   const { data: expenses = [], isLoading: loadingExpenses } = useQuery({
     queryKey: ['expenses', company_id],
@@ -42,8 +76,8 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
   })
 
   const { data: payroll = [], isLoading: loadingPayroll } = useQuery({
-    queryKey: ['payroll', company_id],
-    queryFn: () => fetchPayroll(company_id),
+    queryKey: ['payrollEstimate', company_id],
+    queryFn: () => fetchPayrollEstimate(company_id),
   })
 
   const { data: invoices = [], isLoading: loadingInvoices } = useQuery({
@@ -204,10 +238,10 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                           <div className="flex gap-2">
                             {expense.status === 'Pending' && (
                               <>
-                                <Button size="sm" variant="outline" className="h-8 gap-1 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700">
+                                <Button size="sm" variant="outline" className="h-8 gap-1 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => handleExpenseStatusUpdate(expense, 'Approved')}>
                                   <Check size={14} /> Approve
                                 </Button>
-                                <Button size="sm" variant="outline" className="h-8 gap-1 text-red-600 hover:bg-red-50 hover:text-red-700">
+                                <Button size="sm" variant="outline" className="h-8 gap-1 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => handleExpenseStatusUpdate(expense, 'Rejected')}>
                                   <X size={14} /> Reject
                                 </Button>
                               </>
@@ -227,6 +261,11 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
             </TabsContent>
 
             <TabsContent value="payroll" className="space-y-4">
+              <div className="flex justify-end">
+                <Button variant="outline" className="gap-2 bg-white" onClick={handleDownloadPayroll}>
+                  <Download size={16} /> Download Statement
+                </Button>
+              </div>
               <div className="overflow-x-auto rounded-xl border border-violet-100">
                 <table className="w-full min-w-[800px] border-separate border-spacing-0 text-left text-sm">
                   <thead className="bg-violet-50/80">
@@ -272,6 +311,7 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                       <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Amount</th>
                       <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Balance</th>
                       <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Status</th>
+                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -288,12 +328,19 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                           <td className="border-b border-violet-50 px-4 py-3">
                             <Badge variant={getInvoiceStatusVariant(invoice.status)}>{invoice.status}</Badge>
                           </td>
+                          <td className="border-b border-violet-50 px-4 py-3">
+                            {invoice.status !== 'Paid' && (
+                              <Button size="sm" variant="outline" className="h-8 text-[#6D28D9] hover:bg-violet-50" onClick={() => handlePayInvoice(invoice.id)}>
+                                Record Payment
+                              </Button>
+                            )}
+                          </td>
                         </tr>
                       )
                     })}
                     {invoices.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-slate-500">No invoices found.</td>
+                        <td colSpan={8} className="px-4 py-8 text-center text-slate-500">No invoices found.</td>
                       </tr>
                     )}
                   </tbody>

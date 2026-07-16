@@ -1,7 +1,7 @@
 import type { TenantContext } from './tenant-dashboard'
 
 export type FleetVehicleStatus = 'Available' | 'In Maintenance' | 'On Trip'
-export type ComplianceStatus = 'Valid' | 'Expiring Soon' | 'Expired'
+export type ComplianceStatus = 'Valid' | 'Expiring in 30 Days' | 'Expiring in 15 Days' | 'Expiring in 7 Days' | 'Expired'
 export type DriverStatus = 'Active' | 'Off Duty' | 'Suspended'
 export type OperatorStatus = 'Available' | 'Assigned' | 'Offline'
 
@@ -14,8 +14,8 @@ export interface VehicleMaster {
   insuranceStatus: ComplianceStatus
   fcStatus: ComplianceStatus
   permitStatus: ComplianceStatus
+  pollutionStatus: ComplianceStatus
   assignedDriver: string | null
-  nextServiceDate: string
 }
 
 export interface DriverTripRecord {
@@ -34,6 +34,7 @@ export interface DriverAttendanceRecord {
 
 export interface DriverSalaryRecord {
   currentMonth: number
+  advances: number
   deductions: number
   netPay: number
 }
@@ -95,11 +96,11 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         vehicleType: 'Truck',
         status: 'Available',
         rcStatus: 'Valid',
-        insuranceStatus: 'Expiring Soon',
+        insuranceStatus: 'Expiring in 15 Days',
         fcStatus: 'Valid',
         permitStatus: 'Valid',
+        pollutionStatus: 'Valid',
         assignedDriver: 'Aman Verma',
-        nextServiceDate: '2026-06-30',
       },
       {
         id: `${tenantContext.activeCompany.id}-veh-2`,
@@ -109,9 +110,9 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         rcStatus: 'Valid',
         insuranceStatus: 'Valid',
         fcStatus: 'Valid',
-        permitStatus: 'Expiring Soon',
+        permitStatus: 'Expiring in 15 Days',
+        pollutionStatus: 'Valid',
         assignedDriver: 'Neha Shah',
-        nextServiceDate: '2026-07-04',
       },
       {
         id: `${tenantContext.activeCompany.id}-veh-3`,
@@ -120,10 +121,10 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         status: 'In Maintenance',
         rcStatus: 'Valid',
         insuranceStatus: 'Valid',
-        fcStatus: 'Expiring Soon',
+        fcStatus: 'Expiring in 15 Days',
         permitStatus: 'Valid',
+        pollutionStatus: 'Valid',
         assignedDriver: null,
-        nextServiceDate: '2026-06-26',
       },
     ],
     drivers: [
@@ -142,6 +143,7 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         },
         salarySummary: {
           currentMonth: 42000,
+          advances: 0,
           deductions: 1200,
           netPay: 40800,
         },
@@ -177,6 +179,7 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         },
         salarySummary: {
           currentMonth: 39000,
+          advances: 0,
           deductions: 800,
           netPay: 38200,
         },
@@ -212,6 +215,7 @@ export const buildFleetModuleState = (tenantContext: TenantContext): FleetModule
         },
         salarySummary: {
           currentMonth: 36500,
+          advances: 0,
           deductions: 500,
           netPay: 36000,
         },

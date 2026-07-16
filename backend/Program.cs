@@ -77,9 +77,9 @@ using (var scope = app.Services.CreateScope())
     {
         db.Vehicles.AddRange(new[]
         {
-            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-1", CompanyId = "cmp-101", LicensePlate = "101-TRK-104", Type = "Truck", Make = "Tata", Model = "Prima", Status = "Available" },
-            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-2", CompanyId = "cmp-101", LicensePlate = "101-VAN-221", Type = "Van", Make = "Mahindra", Model = "Bolero", Status = "On Trip" },
-            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-3", CompanyId = "cmp-101", LicensePlate = "101-BUS-075", Type = "Bus", Make = "Ashok Leyland", Model = "Mitra", Status = "In Maintenance" }
+            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-1", CompanyId = "cmp-101", VehicleNumber = "101-TRK-104", VehicleType = "Truck", Make = "Tata", Model = "Prima", Status = "Available" },
+            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-2", CompanyId = "cmp-101", VehicleNumber = "101-VAN-221", VehicleType = "Van", Make = "Mahindra", Model = "Bolero", Status = "On Trip" },
+            new DuolinkERP.Api.Models.Vehicle { Id = "cmp-101-veh-3", CompanyId = "cmp-101", VehicleNumber = "101-BUS-075", VehicleType = "Bus", Make = "Ashok Leyland", Model = "Mitra", Status = "In Maintenance" }
         });
         db.SaveChanges();
     }

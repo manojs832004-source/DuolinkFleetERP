@@ -52,6 +52,22 @@ namespace DuolinkERP.Api.Controllers
             return CreatedAtAction(nameof(GetInvoice), new { id = invoice.Id }, invoice);
         }
 
+        [HttpPut("{id}/pay")]
+        public async Task<IActionResult> PayInvoice(string id)
+        {
+            var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.Id == id && i.CompanyId == CompanyId);
+            if (invoice == null)
+            {
+                return NotFound();
+            }
+
+            invoice.AmountPaid = invoice.Amount;
+            invoice.Status = "Paid";
+            
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateInvoice(string id, Invoice invoice)
         {
