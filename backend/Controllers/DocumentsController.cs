@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Document>> GetDocument(string id)
+        public async Task<ActionResult<Document>> GetDocument(Guid id)
         {
             var document = await _context.Documents
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Document>> CreateDocument(Document document)
         {
-            document.CompanyId = CompanyId;
-            document.Company = null!;
+document.Company = null!;
             
             _context.Documents.Add(document);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateDocument(string id, Document document)
+        public async Task<IActionResult> UpdateDocument(Guid id, Document document)
         {
             if (id != document.Id)
             {
                 return BadRequest();
             }
-
-            document.CompanyId = CompanyId;
-            document.Company = null!;
+document.Company = null!;
 
             _context.Entry(document).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteDocument(string id)
+        public async Task<IActionResult> DeleteDocument(Guid id)
         {
             var document = await _context.Documents
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool DocumentExists(string id)
+        private bool DocumentExists(Guid id)
         {
             return _context.Documents.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

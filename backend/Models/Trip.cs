@@ -2,11 +2,9 @@ using System;
 
 namespace DuolinkERP.Api.Models
 {
-    public class Trip
+    public class Trip : BaseEntity
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string CompanyId { get; set; } = string.Empty;
-        public string TripId { get; set; } = string.Empty;
+public Guid TripId { get; set; }
         public string? CustomerId { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string AssignedVehicle { get; set; } = string.Empty;

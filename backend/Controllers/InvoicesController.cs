@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Invoice>> GetInvoice(string id)
+        public async Task<ActionResult<Invoice>> GetInvoice(Guid id)
         {
             var invoice = await _context.Invoices
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Invoice>> CreateInvoice(Invoice invoice)
         {
-            invoice.CompanyId = CompanyId;
-            invoice.Company = null!;
+invoice.Company = null!;
             
             _context.Invoices.Add(invoice);
             await _context.SaveChangesAsync();
@@ -53,7 +52,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}/pay")]
-        public async Task<IActionResult> PayInvoice(string id)
+        public async Task<IActionResult> PayInvoice(Guid id)
         {
             var invoice = await _context.Invoices.FirstOrDefaultAsync(i => i.Id == id && i.CompanyId == CompanyId);
             if (invoice == null)
@@ -69,15 +68,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateInvoice(string id, Invoice invoice)
+        public async Task<IActionResult> UpdateInvoice(Guid id, Invoice invoice)
         {
             if (id != invoice.Id)
             {
                 return BadRequest();
             }
-
-            invoice.CompanyId = CompanyId;
-            invoice.Company = null!;
+invoice.Company = null!;
 
             _context.Entry(invoice).State = EntityState.Modified;
 
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteInvoice(string id)
+        public async Task<IActionResult> DeleteInvoice(Guid id)
         {
             var invoice = await _context.Invoices
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -117,7 +114,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool InvoiceExists(string id)
+        private bool InvoiceExists(Guid id)
         {
             return _context.Invoices.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

@@ -2,11 +2,9 @@ using System;
 
 namespace DuolinkERP.Api.Models
 {
-    public class Operator
+    public class Operator : BaseEntity
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string CompanyId { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
+public string Name { get; set; } = string.Empty;
         public string MachineType { get; set; } = string.Empty;
         public string Certification { get; set; } = string.Empty;
         public DateTime CertificationExpiration { get; set; }

@@ -26,7 +26,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<FuelLog>> GetFuelLog(string id)
+        public async Task<ActionResult<FuelLog>> GetFuelLog(Guid id)
         {
             var fuelLog = await _context.FuelLogs
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -42,8 +42,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<FuelLog>> CreateFuelLog(FuelLog fuelLog)
         {
-            fuelLog.CompanyId = CompanyId;
-            fuelLog.Company = null!;
+fuelLog.Company = null!;
             fuelLog.Vehicle = null!;
             
             _context.FuelLogs.Add(fuelLog);
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateFuelLog(string id, FuelLog fuelLog)
+        public async Task<IActionResult> UpdateFuelLog(Guid id, FuelLog fuelLog)
         {
             if (id != fuelLog.Id)
             {
                 return BadRequest();
             }
-
-            fuelLog.CompanyId = CompanyId;
-            fuelLog.Company = null!;
+fuelLog.Company = null!;
             fuelLog.Vehicle = null!;
 
             _context.Entry(fuelLog).State = EntityState.Modified;
@@ -86,7 +83,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteFuelLog(string id)
+        public async Task<IActionResult> DeleteFuelLog(Guid id)
         {
             var fuelLog = await _context.FuelLogs
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -102,7 +99,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool FuelLogExists(string id)
+        private bool FuelLogExists(Guid id)
         {
             return _context.FuelLogs.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

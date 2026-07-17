@@ -8,7 +8,7 @@ namespace DuolinkERP.Api.Services
 {
     public interface IMaintenanceService
     {
-        Task<bool> CompleteMaintenanceEventAsync(string maintenanceLogId, string companyId);
+        Task<bool> CompleteMaintenanceEventAsync(Guid maintenanceLogId, string companyId);
     }
 
     public class MaintenanceService : IMaintenanceService
@@ -20,7 +20,7 @@ namespace DuolinkERP.Api.Services
             _context = context;
         }
 
-        public async Task<bool> CompleteMaintenanceEventAsync(string maintenanceLogId, string companyId)
+        public async Task<bool> CompleteMaintenanceEventAsync(Guid maintenanceLogId, string companyId)
         {
             var strategy = _context.Database.CreateExecutionStrategy();
             
@@ -45,7 +45,7 @@ namespace DuolinkERP.Api.Services
                     {
                         CompanyId = companyId,
                         Amount = log.TotalCost,
-                        SubmittedBy = log.Vendor != null ? log.Vendor.Name : log.VendorId,
+                        SubmittedBy = log.Vendor != null ? log.Vendor.Name : log.VendorId.ToString(),
                         Category = "Repairs",
                         Status = "Pending",
                         Date = DateTime.UtcNow.ToString("yyyy-MM-dd")

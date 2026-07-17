@@ -13,7 +13,7 @@ export const createMaintenanceRecord = async (companyId: string, payload: Omit<M
 }
 
 export const completeMaintenanceRecord = async (companyId: string, logId: string): Promise<void> => {
-  await apiClient.post('/maintenance/complete', { maintenanceLogId: logId, status: 'Completed' }, { headers: { 'x-company-id': companyId } })
+  await apiClient.put(`/maintenance/${logId}`, '"Completed"', { headers: { 'x-company-id': companyId, 'Content-Type': 'application/json' } })
 }
 
 export const fetchVendors = async (companyId: string): Promise<any[]> => {

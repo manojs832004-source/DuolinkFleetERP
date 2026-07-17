@@ -2,11 +2,9 @@ using System;
 
 namespace DuolinkERP.Api.Models
 {
-    public class FuelLog
+    public class FuelLog : BaseEntity
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string CompanyId { get; set; } = string.Empty;
-        public string VehicleId { get; set; } = string.Empty;
+public Guid VehicleId { get; set; }
         public DateTime Date { get; set; } = DateTime.UtcNow;
         public decimal OdometerReading { get; set; }
         public decimal LitersFilled { get; set; }

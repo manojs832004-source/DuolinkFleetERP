@@ -28,8 +28,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Vendor>> CreateVendor(Vendor vendor)
         {
-            vendor.CompanyId = CompanyId;
-            vendor.Company = null;
+vendor.Company = null;
             
             _context.Vendors.Add(vendor);
             await _context.SaveChangesAsync();

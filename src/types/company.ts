@@ -31,6 +31,7 @@ export interface AuditLogEntry {
 export interface CompanyFormInput {
   name: string
   adminEmail: string
+  adminPassword?: string
   domain: string
   subscriptionTier: CompanyTier
   status: CompanyStatus

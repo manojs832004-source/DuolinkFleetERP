@@ -1,42 +1,68 @@
-using DuolinkERP.Api.DTOs;
-using DuolinkERP.Api.Services;
+using DuolinkERP.Api.Data;
+using DuolinkERP.Api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Threading.Tasks;
 
 namespace DuolinkERP.Api.Controllers
 {
     public class MaintenanceController : BaseController
     {
-        private readonly IMaintenanceService _maintenanceService;
+        private readonly ApplicationDbContext _context;
 
-        public MaintenanceController(IMaintenanceService maintenanceService)
+        public MaintenanceController(ApplicationDbContext context)
         {
-            _maintenanceService = maintenanceService;
+            _context = context;
         }
 
-        [HttpPost("complete")]
-        public async Task<IActionResult> CompleteMaintenance([FromBody] UpdateMaintenanceStatusDto dto)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateMaintenanceStatus(Guid id, [FromBody] string status)
         {
-            if (dto == null || string.IsNullOrWhiteSpace(dto.MaintenanceLogId))
+            if (status == "Completed")
             {
-                return BadRequest("Invalid DTO");
-            }
-
-            try
-            {
-                var success = await _maintenanceService.CompleteMaintenanceEventAsync(dto.MaintenanceLogId, CompanyId);
-
-                if (!success)
+                var strategy = _context.Database.CreateExecutionStrategy();
+                return await strategy.ExecuteAsync<IActionResult>(async () =>
                 {
-                    return NotFound("Maintenance log not found.");
-                }
+                    using var transaction = await _context.Database.BeginTransactionAsync();
+                    try
+                    {
+                        var log = await _context.MaintenanceLogs.FirstOrDefaultAsync(l => l.Id == id);
 
-                return Ok();
+                        if (log == null)
+                        {
+                            return NotFound();
+                        }
+
+                        log.Status = status;
+                        log.UpdatedAt = DateTime.UtcNow;
+
+                        var expense = new Expense
+                        {
+                            Amount = log.TotalCost,
+                            SubmittedBy = log.VendorId.ToString(),
+                            Category = "Repairs",
+                            Status = "Pending",
+                            Date = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                            CompanyId = log.CompanyId
+                        };
+
+                        _context.Expenses.Add(expense);
+                        await _context.SaveChangesAsync();
+                        await transaction.CommitAsync();
+
+                        return Ok();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"ERROR in UpdateMaintenanceStatus: {ex}");
+                        await transaction.RollbackAsync();
+                        return StatusCode(500, ex.Message);
+                    }
+                });
             }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { Error = ex.Message, StackTrace = ex.StackTrace, InnerException = ex.InnerException?.Message });
-            }
+
+            return BadRequest();
         }
     }
 }

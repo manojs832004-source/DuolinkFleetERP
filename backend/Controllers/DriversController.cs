@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Driver>> GetDriver(string id)
+        public async Task<ActionResult<Driver>> GetDriver(Guid id)
         {
             var driver = await _context.Drivers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Driver>> CreateDriver(Driver driver)
         {
-            driver.CompanyId = CompanyId;
-            driver.Company = null!;
+driver.Company = null!;
             
             _context.Drivers.Add(driver);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateDriver(string id, Driver driver)
+        public async Task<IActionResult> UpdateDriver(Guid id, Driver driver)
         {
             if (id != driver.Id)
             {
                 return BadRequest();
             }
-
-            driver.CompanyId = CompanyId;
-            driver.Company = null!;
+driver.Company = null!;
 
             _context.Entry(driver).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteDriver(string id)
+        public async Task<IActionResult> DeleteDriver(Guid id)
         {
             var driver = await _context.Drivers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool DriverExists(string id)
+        private bool DriverExists(Guid id)
         {
             return _context.Drivers.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

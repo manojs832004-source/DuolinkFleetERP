@@ -17,6 +17,7 @@ export interface CompanyProfileDto {
 export interface CompanyCreateDto {
   name: string
   adminEmail: string
+  adminPassword?: string
   domain: string
   status: string
   subscriptionTier: string

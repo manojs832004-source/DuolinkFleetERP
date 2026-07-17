@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Trip>> GetTrip(string id)
+        public async Task<ActionResult<Trip>> GetTrip(Guid id)
         {
             var trip = await _context.Trips
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Trip>> CreateTrip(Trip trip)
         {
-            trip.CompanyId = CompanyId;
-            trip.Company = null!;
+trip.Company = null!;
             
             _context.Trips.Add(trip);
             await _context.SaveChangesAsync();
@@ -53,7 +52,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTrip(string id, Trip trip)
+        public async Task<IActionResult> UpdateTrip(Guid id, Trip trip)
         {
             if (id != trip.Id)
             {
@@ -118,7 +117,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTrip(string id)
+        public async Task<IActionResult> DeleteTrip(Guid id)
         {
             var trip = await _context.Trips
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -134,7 +133,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool TripExists(string id)
+        private bool TripExists(Guid id)
         {
             return _context.Trips.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

@@ -1,5 +1,6 @@
 using DuolinkERP.Api.Data;
 using DuolinkERP.Api.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -14,16 +15,19 @@ namespace DuolinkERP.Api.Controllers
     public class CompaniesController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public CompaniesController(ApplicationDbContext context)
+        public CompaniesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         public class CompanyCreateDto
         {
             public string Name { get; set; } = string.Empty;
             public string AdminEmail { get; set; } = string.Empty;
+            public string AdminPassword { get; set; } = string.Empty;
             public string Domain { get; set; } = string.Empty;
             public string Status { get; set; } = string.Empty;
             public string SubscriptionTier { get; set; } = string.Empty;
@@ -87,6 +91,18 @@ namespace DuolinkERP.Api.Controllers
 
             _context.Companies.Add(company);
             await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrEmpty(dto.AdminEmail) && !string.IsNullOrEmpty(dto.AdminPassword))
+            {
+                var user = new ApplicationUser
+                {
+                    UserName = dto.AdminEmail,
+                    Email = dto.AdminEmail,
+                    CompanyId = company.Id,
+                    Role = "tenant"
+                };
+                await _userManager.CreateAsync(user, dto.AdminPassword);
+            }
 
             var resultDto = new CompanyProfileDto
             {

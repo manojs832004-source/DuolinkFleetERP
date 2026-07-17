@@ -50,7 +50,6 @@ namespace DuolinkERP.Api.Controllers
 
                 estimates.Add(new Payroll
                 {
-                    Id = $"est-{driver.Id}",
                     CompanyId = CompanyId,
                     EmployeeName = driverName,
                     Role = "Driver",
@@ -65,7 +64,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Payroll>> GetPayroll(string id)
+        public async Task<ActionResult<Payroll>> GetPayroll(Guid id)
         {
             var payroll = await _context.Payrolls
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -81,8 +80,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Payroll>> CreatePayroll(Payroll payroll)
         {
-            payroll.CompanyId = CompanyId;
-            payroll.Company = null!;
+payroll.Company = null!;
             
             _context.Payrolls.Add(payroll);
             await _context.SaveChangesAsync();
@@ -91,15 +89,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdatePayroll(string id, Payroll payroll)
+        public async Task<IActionResult> UpdatePayroll(Guid id, Payroll payroll)
         {
             if (id != payroll.Id)
             {
                 return BadRequest();
             }
-
-            payroll.CompanyId = CompanyId;
-            payroll.Company = null!;
+payroll.Company = null!;
 
             _context.Entry(payroll).State = EntityState.Modified;
 
@@ -123,7 +119,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeletePayroll(string id)
+        public async Task<IActionResult> DeletePayroll(Guid id)
         {
             var payroll = await _context.Payrolls
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -139,7 +135,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool PayrollExists(string id)
+        private bool PayrollExists(Guid id)
         {
             return _context.Payrolls.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

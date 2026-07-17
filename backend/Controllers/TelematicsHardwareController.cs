@@ -26,7 +26,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<TelematicsHardware>> GetTelematicsHardware(string id)
+        public async Task<ActionResult<TelematicsHardware>> GetTelematicsHardware(Guid id)
         {
             var telematicsHardware = await _context.TelematicsHardwares
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -42,8 +42,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<TelematicsHardware>> CreateTelematicsHardware(TelematicsHardware telematicsHardware)
         {
-            telematicsHardware.CompanyId = CompanyId;
-            telematicsHardware.Company = null!;
+telematicsHardware.Company = null!;
             telematicsHardware.Vehicle = null!;
             
             _context.TelematicsHardwares.Add(telematicsHardware);
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTelematicsHardware(string id, TelematicsHardware telematicsHardware)
+        public async Task<IActionResult> UpdateTelematicsHardware(Guid id, TelematicsHardware telematicsHardware)
         {
             if (id != telematicsHardware.Id)
             {
                 return BadRequest();
             }
-
-            telematicsHardware.CompanyId = CompanyId;
-            telematicsHardware.Company = null!;
+telematicsHardware.Company = null!;
             telematicsHardware.Vehicle = null!;
 
             _context.Entry(telematicsHardware).State = EntityState.Modified;
@@ -86,7 +83,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTelematicsHardware(string id)
+        public async Task<IActionResult> DeleteTelematicsHardware(Guid id)
         {
             var telematicsHardware = await _context.TelematicsHardwares
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -102,7 +99,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool TelematicsHardwareExists(string id)
+        private bool TelematicsHardwareExists(Guid id)
         {
             return _context.TelematicsHardwares.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

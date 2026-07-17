@@ -26,7 +26,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<TyreRecord>> GetTyreRecord(string id)
+        public async Task<ActionResult<TyreRecord>> GetTyreRecord(Guid id)
         {
             var tyreRecord = await _context.TyreRecords
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -42,8 +42,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<TyreRecord>> CreateTyreRecord(TyreRecord tyreRecord)
         {
-            tyreRecord.CompanyId = CompanyId;
-            tyreRecord.Company = null!;
+tyreRecord.Company = null!;
             tyreRecord.Vehicle = null!;
             
             _context.TyreRecords.Add(tyreRecord);
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTyreRecord(string id, TyreRecord tyreRecord)
+        public async Task<IActionResult> UpdateTyreRecord(Guid id, TyreRecord tyreRecord)
         {
             if (id != tyreRecord.Id)
             {
                 return BadRequest();
             }
-
-            tyreRecord.CompanyId = CompanyId;
-            tyreRecord.Company = null!;
+tyreRecord.Company = null!;
             tyreRecord.Vehicle = null!;
 
             _context.Entry(tyreRecord).State = EntityState.Modified;
@@ -86,7 +83,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTyreRecord(string id)
+        public async Task<IActionResult> DeleteTyreRecord(Guid id)
         {
             var tyreRecord = await _context.TyreRecords
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -102,7 +99,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool TyreRecordExists(string id)
+        private bool TyreRecordExists(Guid id)
         {
             return _context.TyreRecords.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Operator>> GetOperator(string id)
+        public async Task<ActionResult<Operator>> GetOperator(Guid id)
         {
             var op = await _context.Operators
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Operator>> CreateOperator(Operator op)
         {
-            op.CompanyId = CompanyId;
-            op.Company = null!;
+op.Company = null!;
             
             _context.Operators.Add(op);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateOperator(string id, Operator op)
+        public async Task<IActionResult> UpdateOperator(Guid id, Operator op)
         {
             if (id != op.Id)
             {
                 return BadRequest();
             }
-
-            op.CompanyId = CompanyId;
-            op.Company = null!;
+op.Company = null!;
 
             _context.Entry(op).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteOperator(string id)
+        public async Task<IActionResult> DeleteOperator(Guid id)
         {
             var op = await _context.Operators
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool OperatorExists(string id)
+        private bool OperatorExists(Guid id)
         {
             return _context.Operators.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

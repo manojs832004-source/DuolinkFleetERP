@@ -12,7 +12,7 @@ namespace DuolinkERP.Api.Models
         public string? AdminEmail { get; set; }
         public string? Domain { get; set; }
 
-        public ICollection<User> Users { get; set; } = new List<User>();
+        public ICollection<ApplicationUser> Users { get; set; } = new List<ApplicationUser>();
         public ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
         public ICollection<Driver> Drivers { get; set; } = new List<Driver>();
         public ICollection<Operator> Operators { get; set; } = new List<Operator>();

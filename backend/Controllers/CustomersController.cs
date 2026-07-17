@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Customer>> GetCustomer(string id)
+        public async Task<ActionResult<Customer>> GetCustomer(Guid id)
         {
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Customer>> CreateCustomer(Customer customer)
         {
-            customer.CompanyId = CompanyId;
-            customer.Company = null!;
+customer.Company = null!;
             
             _context.Customers.Add(customer);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateCustomer(string id, Customer customer)
+        public async Task<IActionResult> UpdateCustomer(Guid id, Customer customer)
         {
             if (id != customer.Id)
             {
                 return BadRequest();
             }
-
-            customer.CompanyId = CompanyId;
-            customer.Company = null!;
+customer.Company = null!;
 
             _context.Entry(customer).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteCustomer(string id)
+        public async Task<IActionResult> DeleteCustomer(Guid id)
         {
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool CustomerExists(string id)
+        private bool CustomerExists(Guid id)
         {
             return _context.Customers.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

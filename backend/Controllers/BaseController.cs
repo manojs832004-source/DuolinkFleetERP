@@ -6,22 +6,22 @@ namespace DuolinkERP.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)]
     public abstract class BaseController : ControllerBase
     {
         protected string CompanyId
         {
             get
             {
-                // In Phase 3, this will be extracted from the authenticated user's JWT claims.
-                // For Phase 1, we read it from a custom HTTP header to allow immediate frontend integration.
-                var header = Request.Headers["x-company-id"].FirstOrDefault();
+                // Extract CompanyId from JWT claims
+                var claim = User.Claims.FirstOrDefault(c => c.Type == "CompanyId");
                 
-                if (string.IsNullOrEmpty(header))
+                if (claim == null || string.IsNullOrEmpty(claim.Value))
                 {
-                    throw new UnauthorizedAccessException("Missing or invalid 'x-company-id' header.");
+                    throw new UnauthorizedAccessException("Missing or invalid 'CompanyId' in JWT token.");
                 }
 
-                return header;
+                return claim.Value;
             }
         }
     }

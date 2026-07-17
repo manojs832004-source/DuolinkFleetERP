@@ -26,7 +26,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<AssetHandover>> GetAssetHandover(string id)
+        public async Task<ActionResult<AssetHandover>> GetAssetHandover(Guid id)
         {
             var assetHandover = await _context.AssetHandovers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -42,8 +42,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<AssetHandover>> CreateAssetHandover(AssetHandover assetHandover)
         {
-            assetHandover.CompanyId = CompanyId;
-            assetHandover.Company = null!;
+assetHandover.Company = null!;
             assetHandover.Vehicle = null!;
             
             _context.AssetHandovers.Add(assetHandover);
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateAssetHandover(string id, AssetHandover assetHandover)
+        public async Task<IActionResult> UpdateAssetHandover(Guid id, AssetHandover assetHandover)
         {
             if (id != assetHandover.Id)
             {
                 return BadRequest();
             }
-
-            assetHandover.CompanyId = CompanyId;
-            assetHandover.Company = null!;
+assetHandover.Company = null!;
             assetHandover.Vehicle = null!;
 
             _context.Entry(assetHandover).State = EntityState.Modified;
@@ -86,7 +83,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteAssetHandover(string id)
+        public async Task<IActionResult> DeleteAssetHandover(Guid id)
         {
             var assetHandover = await _context.AssetHandovers
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -102,7 +99,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool AssetHandoverExists(string id)
+        private bool AssetHandoverExists(Guid id)
         {
             return _context.AssetHandovers.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

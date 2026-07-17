@@ -2,11 +2,9 @@ using System;
 
 namespace DuolinkERP.Api.Models
 {
-    public class Vehicle
+    public class Vehicle : BaseEntity
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string CompanyId { get; set; } = string.Empty;
-        public string VehicleType { get; set; } = string.Empty;
+public string VehicleType { get; set; } = string.Empty;
         public string Make { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;
         public string VehicleNumber { get; set; } = string.Empty;

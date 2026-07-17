@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Vehicle>> GetVehicle(string id)
+        public async Task<ActionResult<Vehicle>> GetVehicle(Guid id)
         {
             var vehicle = await _context.Vehicles
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<Vehicle>> CreateVehicle(Vehicle vehicle)
         {
-            vehicle.CompanyId = CompanyId;
-            vehicle.Company = null!;
+vehicle.Company = null!;
             
             _context.Vehicles.Add(vehicle);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateVehicle(string id, Vehicle vehicle)
+        public async Task<IActionResult> UpdateVehicle(Guid id, Vehicle vehicle)
         {
             if (id != vehicle.Id)
             {
                 return BadRequest();
             }
-
-            vehicle.CompanyId = CompanyId;
-            vehicle.Company = null!;
+vehicle.Company = null!;
 
             _context.Entry(vehicle).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteVehicle(string id)
+        public async Task<IActionResult> DeleteVehicle(Guid id)
         {
             var vehicle = await _context.Vehicles
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool VehicleExists(string id)
+        private bool VehicleExists(Guid id)
         {
             return _context.Vehicles.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }

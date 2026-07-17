@@ -31,6 +31,8 @@ import FinanceModulePage from './components/finance-module/FinanceModulePage'
 import MaintenanceModulePage from './components/maintenance-module/MaintenanceModulePage'
 import DocumentCompliancePage from './components/documents-module/DocumentCompliancePage'
 import ReportsModulePage from './components/reports-module/ReportsModulePage'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
+import LoginPage from './pages/LoginPage'
 import {
   auditLogsMock,
   companyProfilesMock,
@@ -94,6 +96,7 @@ function CompanyFormDialog({
 }) {
   const [name, setName] = useState(initialData?.name ?? '')
   const [adminEmail, setAdminEmail] = useState('')
+  const [adminPassword, setAdminPassword] = useState('')
   const [domain, setDomain] = useState('')
   const [status, setStatus] = useState<CompanyStatus>(initialData?.status ?? 'Active')
   const [subscriptionTier, setSubscriptionTier] = useState<CompanyTier>(
@@ -105,6 +108,7 @@ function CompanyFormDialog({
     setStatus(initialData?.status ?? 'Active')
     setSubscriptionTier(initialData?.subscriptionTier ?? 'Starter')
     setAdminEmail('')
+    setAdminPassword('')
     setDomain('')
   }, [initialData, open])
 
@@ -123,6 +127,7 @@ function CompanyFormDialog({
               {
                 name: name.trim(),
                 adminEmail: adminEmail.trim(),
+                adminPassword: adminPassword,
                 domain: domain.trim(),
                 status,
                 subscriptionTier,
@@ -151,6 +156,18 @@ function CompanyFormDialog({
               required
             />
           </div>
+          {mode === 'create' && (
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Admin Password</label>
+              <Input
+                type="password"
+                value={adminPassword}
+                onChange={(event) => setAdminPassword(event.target.value)}
+                placeholder="Secure password for admin"
+                required
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <label className="text-sm font-semibold text-slate-700">Tenant Domain</label>
             <Input
@@ -399,6 +416,7 @@ function AdminCompaniesView() {
         const created = await createCompany({
           name: payload.name,
           adminEmail: payload.adminEmail,
+          adminPassword: payload.adminPassword,
           domain: payload.domain,
           status: payload.status,
           subscriptionTier: payload.subscriptionTier,
@@ -854,56 +872,28 @@ const queryClient = new QueryClient({
   },
 })
 
-function LoginView({ onLogin }: { onLogin: (role: 'superadmin' | 'tenant', companyId: string | null) => void }) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8F8FC] p-4">
-      <Card className="w-full max-w-md border-none bg-white shadow-xl ring-1 ring-slate-200/50">
-        <CardHeader className="space-y-1 pb-8 text-center">
-          <CardTitle className="text-2xl font-bold tracking-tight text-[#0F172A]">Welcome back</CardTitle>
-          <CardDescription>Select a role to sign in to your account</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <Button onClick={() => onLogin('superadmin', null)} className="bg-[#6D28D9] text-white hover:bg-[#8B5CF6]">
-            Sign in as Super Admin
-          </Button>
-          <Button onClick={() => onLogin('tenant', 'cmp-101')} variant="outline" className="border-slate-200 text-[#0F172A] hover:bg-slate-50">
-            Sign in as Tenant (cmp-101)
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+// Removed LoginView in favor of LoginPage
 
-function App() {
-  const [auth, setAuth] = useState<AuthState>({
-    isAuthenticated: false,
-    role: null,
-    companyId: null,
-  })
-
-  const handleLogin = (role: 'superadmin' | 'tenant', companyId: string | null) => {
-    setAuth({ isAuthenticated: true, role, companyId })
-  }
+function AppContent() {
+  const auth = useAuth()
 
   const handleLogout = () => {
-    setAuth({ isAuthenticated: false, role: null, companyId: null })
+    auth.logout()
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
         <Route path="/login" element={
           auth.isAuthenticated ? (
-            auth.role === 'superadmin' ? <Navigate to="/admin/companies" replace /> : <Navigate to="/app/dashboard" replace />
+            auth.user?.role === 'superadmin' ? <Navigate to="/admin/companies" replace /> : <Navigate to="/app/dashboard" replace />
           ) : (
-            <LoginView onLogin={handleLogin} />
+            <LoginPage />
           )
         } />
 
         <Route path="/admin" element={
-          auth.isAuthenticated && auth.role === 'superadmin' ? (
+          auth.isAuthenticated && auth.user?.role === 'superadmin' ? (
             <SuperAdminLayout onLogout={handleLogout} />
           ) : (
             <Navigate to="/login" replace />
@@ -915,27 +905,36 @@ function App() {
         </Route>
 
         <Route path="/app" element={
-          auth.isAuthenticated && auth.role === 'tenant' && auth.companyId ? (
-            <TenantLayout companyId={auth.companyId} onLogout={handleLogout} />
+          auth.isAuthenticated && auth.user?.companyId ? (
+            <TenantLayout companyId={auth.user?.companyId!} onLogout={handleLogout} />
           ) : (
             <Navigate to="/login" replace />
           )
         }>
-          <Route path="dashboard" element={<TenantDashboardView companyId={auth.companyId!} />} />
-          <Route path="customers" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><CustomerModulePage company_id={auth.companyId!} /></div>} />
-          <Route path="operations" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><OperationsModulePage company_id={auth.companyId!} /></div>} />
-          <Route path="tracking" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><LiveTrackingPage company_id={auth.companyId!} /></div>} />
-          <Route path="fleet" element={<FleetModuleView companyId={auth.companyId!} />} />
-          <Route path="finance" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><FinanceModulePage company_id={auth.companyId!} /></div>} />
-          <Route path="maintenance" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><MaintenanceModulePage company_id={auth.companyId!} /></div>} />
-          <Route path="documents" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><DocumentCompliancePage company_id={auth.companyId!} /></div>} />
-          <Route path="reports" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><ReportsModulePage company_id={auth.companyId!} /></div>} />
+          <Route path="dashboard" element={<TenantDashboardView companyId={auth.user?.companyId!} />} />
+          <Route path="customers" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><CustomerModulePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="operations" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><OperationsModulePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="tracking" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><LiveTrackingPage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="fleet" element={<FleetModuleView companyId={auth.user?.companyId!} />} />
+          <Route path="finance" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><FinanceModulePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="maintenance" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><MaintenanceModulePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="documents" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><DocumentCompliancePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="reports" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><ReportsModulePage company_id={auth.user?.companyId!} /></div>} />
           <Route index element={<Navigate to="/app/dashboard" replace />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
+  )
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </QueryClientProvider>
   )
 }

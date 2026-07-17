@@ -27,7 +27,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<MaintenanceLog>> GetMaintenanceLog(string id)
+        public async Task<ActionResult<MaintenanceLog>> GetMaintenanceLog(Guid id)
         {
             var log = await _context.MaintenanceLogs
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -43,8 +43,7 @@ namespace DuolinkERP.Api.Controllers
         [HttpPost]
         public async Task<ActionResult<MaintenanceLog>> CreateMaintenanceLog(MaintenanceLog log)
         {
-            log.CompanyId = CompanyId;
-            log.Company = null!;
+log.Company = null!;
             
             _context.MaintenanceLogs.Add(log);
             await _context.SaveChangesAsync();
@@ -53,15 +52,13 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateMaintenanceLog(string id, MaintenanceLog log)
+        public async Task<IActionResult> UpdateMaintenanceLog(Guid id, MaintenanceLog log)
         {
             if (id != log.Id)
             {
                 return BadRequest();
             }
-
-            log.CompanyId = CompanyId;
-            log.Company = null!;
+log.Company = null!;
 
             _context.Entry(log).State = EntityState.Modified;
 
@@ -85,7 +82,7 @@ namespace DuolinkERP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteMaintenanceLog(string id)
+        public async Task<IActionResult> DeleteMaintenanceLog(Guid id)
         {
             var log = await _context.MaintenanceLogs
                 .FirstOrDefaultAsync(c => c.Id == id && c.CompanyId == CompanyId);
@@ -101,7 +98,7 @@ namespace DuolinkERP.Api.Controllers
             return NoContent();
         }
 
-        private bool MaintenanceLogExists(string id)
+        private bool MaintenanceLogExists(Guid id)
         {
             return _context.MaintenanceLogs.Any(e => e.Id == id && e.CompanyId == CompanyId);
         }
