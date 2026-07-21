@@ -75,6 +75,7 @@ if (app.Environment.IsDevelopment())
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
     if (!db.Companies.Any(c => c.Id == "cmp-101"))
     {
         db.Companies.Add(new DuolinkERP.Api.Models.Company
