@@ -4,7 +4,7 @@ namespace DuolinkERP.Api.Models
 {
     public class Trip : BaseEntity
     {
-public Guid TripId { get; set; }
+        public string TripId { get; set; } = string.Empty;
         public string? CustomerId { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string AssignedVehicle { get; set; } = string.Empty;

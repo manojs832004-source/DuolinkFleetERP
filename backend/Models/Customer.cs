@@ -1,16 +1,20 @@
 using System;
+using System.Collections.Generic;
 
 namespace DuolinkERP.Api.Models
 {
     public class Customer : BaseEntity
     {
-public string CustomerName { get; set; } = string.Empty;
-        public string? GstNumber { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string GstNumber { get; set; } = string.Empty;
         public string? ContactPerson { get; set; }
-        public string? Email { get; set; }
-        public string? Phone { get; set; }
-        public string AccountStatus { get; set; } = "Active";
+        public string? ContactPhone { get; set; }
+        public string? ContactEmail { get; set; }
+        public string? BillingAddress { get; set; }
+        public int PaymentTermsDays { get; set; } = 30;
+        public string Status { get; set; } = "Active";
 
         public Company? Company { get; set; }
+        public ICollection<CustomerContract> Contracts { get; set; } = new List<CustomerContract>();
     }
 }

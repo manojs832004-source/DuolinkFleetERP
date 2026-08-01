@@ -912,7 +912,7 @@ function AppContent() {
           )
         }>
           <Route path="dashboard" element={<TenantDashboardView companyId={auth.user?.companyId!} />} />
-          <Route path="customers" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><CustomerModulePage company_id={auth.user?.companyId!} /></div>} />
+          <Route path="customers" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><CustomerModulePage /></div>} />
           <Route path="operations" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><OperationsModulePage company_id={auth.user?.companyId!} /></div>} />
           <Route path="tracking" element={<div className="-mx-6 -my-6 md:-mx-8 lg:-mx-10"><LiveTrackingPage company_id={auth.user?.companyId!} /></div>} />
           <Route path="fleet" element={<FleetModuleView companyId={auth.user?.companyId!} />} />

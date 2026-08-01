@@ -1,314 +1,158 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ChevronsUpDown, Edit3, Plus, Search } from 'lucide-react'
-import { Badge } from '../ui/badge'
-import { fetchCustomers } from '../../api/services/customers'
-import { apiClient } from '../../api/client'
+import React, { useState, useMemo } from 'react'
+import { Card, CardContent } from '../ui/card'
 import { Button } from '../ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../ui/dialog'
 import { Input } from '../ui/input'
 import { Select } from '../ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
-import {
-  customerMasterMock,
-  customerRateConfigMock,
-  customerRevenueSummaryMock,
-  customerTripRecordMock,
-  type CustomerMaster,
-  type CustomerRateConfig,
-  type CustomerRevenueSummary,
-  type CustomerTripRecord,
-} from '../../types/customer'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../ui/dialog'
+import { 
+  Building2, 
+  Search, 
+  Plus, 
+  Phone, 
+  Mail, 
+  MapPin, 
+  FileText,
+  AlertCircle,
+  CheckCircle2,
+  MoreVertical
+} from 'lucide-react'
+import { useCustomerData } from '../../hooks/useCustomerData'
+import type { Customer, CustomerContract } from '../../types/customer'
+import { useAuth } from '../../contexts/AuthContext'
 
-interface CustomerModulePageProps {
-  company_id: string
-}
+export default function CustomerModulePage() {
+  const { user } = useAuth()
+  const { customers, loading, createCustomer, updateCustomer, toggleCustomerStatus, addCustomerContract } = useCustomerData()
 
-function formatMoney(value: number) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
-
-function statusVariant(status: CustomerMaster['accountStatus']) {
-  return status === 'Active' ? 'success' : 'warning'
-}
-
-function tripVariant(status: CustomerTripRecord['operationalStatus']) {
-  if (status === 'Completed') return 'success'
-  if (status === 'Running') return 'secondary'
-  if (status === 'Assigned') return 'outline'
-  return 'warning'
-}
-
-function invoiceVariant(status: CustomerRevenueSummary['invoices'][number]['status']) {
-  if (status === 'Paid') return 'success'
-  if (status === 'Outstanding') return 'secondary'
-  return 'warning'
-}
-
-function CustomerFormSheet({
-  open,
-  customer,
-  onOpenChange,
-  onSave,
-}: {
-  open: boolean
-  customer?: CustomerMaster
-  onOpenChange: (value: boolean) => void
-  onSave: (payload: Omit<CustomerMaster, 'id' | 'company_id'>, id?: string) => void
-}) {
-  const [customerName, setCustomerName] = useState(customer?.customerName ?? '')
-  const [gstNumber, setGstNumber] = useState(customer?.gstNumber ?? '')
-  const [contactPerson, setContactPerson] = useState(customer?.contactPerson ?? '')
-  const [phone, setPhone] = useState(customer?.phone ?? '')
-  const [email, setEmail] = useState(customer?.email ?? '')
-  const [accountStatus, setAccountStatus] = useState<CustomerMaster['accountStatus']>(
-    customer?.accountStatus ?? 'Active',
-  )
-
-  useEffect(() => {
-    if (!open) return
-    setCustomerName(customer?.customerName ?? '')
-    setGstNumber(customer?.gstNumber ?? '')
-    setContactPerson(customer?.contactPerson ?? '')
-    setPhone(customer?.phone ?? '')
-    setEmail(customer?.email ?? '')
-    setAccountStatus(customer?.accountStatus ?? 'Active')
-  }, [open, customer])
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-none bg-[#FFFFFF] shadow-2xl sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-medium tracking-tight text-[#0F172A]">{customer ? 'Edit Customer' : 'Create Customer'}</DialogTitle>
-          <DialogDescription className="text-sm text-slate-500">Maintain corporate customer master details and account status.</DialogDescription>
-        </DialogHeader>
-        <form
-          className="space-y-5 py-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            onSave(
-              {
-                customerName,
-                gstNumber,
-                contactPerson,
-                phone,
-                email,
-                accountStatus,
-              },
-              customer?.id,
-            )
-            onOpenChange(false)
-          }}
-        >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">Customer Name</label>
-              <Input value={customerName} onChange={(e) => setCustomerName(e.target.value)} required className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">GST Number</label>
-              <Input value={gstNumber} onChange={(e) => setGstNumber(e.target.value)} required className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">Contact Person</label>
-              <Input value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} required className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">Phone</label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} required className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">Email</label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]" />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">Account Status</label>
-              <Select value={accountStatus} onChange={(e) => setAccountStatus(e.target.value as CustomerMaster['accountStatus'])} className="border-slate-200 bg-slate-50 focus-visible:ring-[#6D28D9]">
-                <option value="Active">Active</option>
-                <option value="Suspended">Suspended</option>
-              </Select>
-            </div>
-          </div>
-          <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="border-slate-200 text-[#0F172A] hover:bg-slate-50">
-              Cancel
-            </Button>
-            <Button type="submit" className="bg-[#6D28D9] text-white hover:bg-[#8B5CF6]">{customer ? 'Save Customer' : 'Create Customer'}</Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-export function CustomerModulePage({ company_id }: CustomerModulePageProps) {
-  const [customers, setCustomers] = useState<CustomerMaster[]>([])
   const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'All' | CustomerMaster['accountStatus']>('All')
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editingCustomer, setEditingCustomer] = useState<CustomerMaster | undefined>()
-  const [selectedCustomerId, setSelectedCustomerId] = useState<string>('')
-
-  useEffect(() => {
-    fetchCustomers(company_id).then((data) => {
-      setCustomers(data)
-      if (data.length > 0) {
-        setSelectedCustomerId(data[0].id)
-      }
-    }).catch(console.error)
-  }, [company_id])
+  const [statusFilter, setStatusFilter] = useState('All Statuses')
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
+  const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false)
+  const [isContractModalOpen, setIsContractModalOpen] = useState(false)
 
   const filteredCustomers = useMemo(() => {
-    return customers.filter((customer) => {
-      const matchesSearch = customer.customerName.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesStatus = statusFilter === 'All' || customer.accountStatus === statusFilter
+    return customers.filter(c => {
+      const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            c.gstNumber.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesStatus = statusFilter === 'All Statuses' || c.status === statusFilter
       return matchesSearch && matchesStatus
     })
   }, [customers, searchQuery, statusFilter])
 
   const selectedCustomer = useMemo(() => {
-    return customers.find((item) => item.id === selectedCustomerId) ?? customers[0]
+    return customers.find(c => c.id === selectedCustomerId)
   }, [customers, selectedCustomerId])
 
-  const selectedRateConfig = useMemo(() => {
-    if (!selectedCustomer) return undefined
-    return customerRateConfigMock.find(
-      (item) => item.company_id === company_id && item.customerId === selectedCustomer.id,
-    )
-  }, [company_id, selectedCustomer?.id])
-
-  const selectedTrips = useMemo(() => {
-    if (!selectedCustomer) return []
-    return customerTripRecordMock
-      .filter((item) => item.company_id === company_id && item.customerId === selectedCustomer.id)
-      .sort((a, b) => new Date(b.dateOfExecution).getTime() - new Date(a.dateOfExecution).getTime())
-  }, [company_id, selectedCustomer?.id])
-
-  const selectedRevenue = useMemo(() => {
-    if (!selectedCustomer) return undefined
-    return customerRevenueSummaryMock.find(
-      (item) => item.company_id === company_id && item.customerId === selectedCustomer.id,
-    )
-  }, [company_id, selectedCustomer?.id])
-
-  const saveCustomer = async (payload: Omit<CustomerMaster, 'id' | 'company_id'>, id?: string) => {
-    try {
-      if (!id) {
-        const response = await apiClient.post<CustomerMaster>('/customers', payload, { headers: { 'x-company-id': company_id } })
-        const created = response.data
-        setCustomers((prev) => [created, ...prev])
-        setSelectedCustomerId(created.id)
-        return
-      }
-
-      await apiClient.put(`/customers/${id}`, { ...payload, id, company_id }, { headers: { 'x-company-id': company_id } })
-      setCustomers((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, ...payload } as CustomerMaster : item)),
-      )
-    } catch (err) {
-      console.error('Failed to save customer', err)
-    }
-  }
-
   return (
-    <main className="min-h-screen bg-[#F8F8FC] px-6 py-8 font-sans text-[#0F172A] md:px-12 lg:px-16">
-      <section className="mx-auto flex w-full max-w-[1440px] flex-col gap-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <section className="mt-6 space-y-6 animate-in fade-in duration-500">
+      {/* Header */}
+      <Card className="border-indigo-200/70 bg-gradient-to-r from-white via-white to-indigo-50/70 shadow-sm">
+        <CardContent className="flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6D28D9]">Customer Module</p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#0F172A]">
-              Customer Master
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
-              Manage corporate accounts, contract pricing, trip ledgers, and financial records in a unified interface.
+            <div className="flex items-center gap-2 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-slate-500">Customer Module</span>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                Company ID: {user?.companyId}
+              </span>
+            </div>
+            <h2 className="font-['Sora'] text-2xl font-semibold text-slate-900">B2B CRM & Rate Master</h2>
+            <p className="mt-1 max-w-3xl text-sm text-slate-600">
+              Manage client accounts, credit terms, and automated billing contracts.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Badge variant="outline" className="border-slate-200 bg-white text-[#0F172A]">Tenant: {company_id}</Badge>
-            <Button className="gap-2 bg-[#6D28D9] text-white shadow-sm transition-all hover:bg-[#8B5CF6]" onClick={() => { setEditingCustomer(undefined); setDialogOpen(true) }}>
-              <Plus size={16} />
-              Create Customer
+          <div className="flex gap-3">
+            <Button onClick={() => setIsCustomerModalOpen(true)} className="bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200">
+              <Plus className="mr-2 h-4 w-4" /> Create Customer
             </Button>
           </div>
-        </div>
+        </CardContent>
+      </Card>
 
-        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[1.3fr,1fr]">
-          <Card className="border-none bg-[#FFFFFF] shadow-sm ring-1 ring-slate-200/50">
-            <CardHeader className="border-b border-slate-100 pb-5 pt-6 md:flex-row md:items-center md:justify-between">
-              <div>
-                <CardTitle className="text-lg font-medium text-[#0F172A]">Accounts Directory</CardTitle>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative sm:w-64">
-                  <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    className="h-9 border-slate-200 bg-slate-50 pl-9 text-sm focus-visible:ring-[#6D28D9]"
-                    placeholder="Search accounts..."
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Left Column: Customer Directory */}
+        <div className="lg:col-span-2 space-y-4">
+          <Card className="border-slate-200 shadow-sm">
+            <CardContent className="p-0">
+              <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between bg-slate-50/50 rounded-t-xl">
+                <div className="relative w-full max-w-sm">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Input 
+                    placeholder="Search by name or GST..." 
+                    className="pl-9 bg-white" 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <Select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as 'All' | CustomerMaster['accountStatus'])}
-                  className="h-9 border-slate-200 bg-slate-50 text-sm focus-visible:ring-[#6D28D9]"
-                >
-                  <option value="All">All Statuses</option>
+                <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                  <option value="All Statuses">All Statuses</option>
                   <option value="Active">Active</option>
                   <option value="Suspended">Suspended</option>
+                  <option value="Inactive">Inactive</option>
                 </Select>
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
+
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[880px] text-left text-sm">
-                  <thead className="bg-slate-50/50">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                     <tr>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Customer Name</th>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">GST Number</th>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Contact Person</th>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Contact Details</th>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-                      <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500"></th>
+                      <th className="px-6 py-4 font-semibold">Customer Name</th>
+                      <th className="px-6 py-4 font-semibold">Contact Info</th>
+                      <th className="px-6 py-4 font-semibold">Credit Terms</th>
+                      <th className="px-6 py-4 font-semibold">Status</th>
+                      <th className="px-6 py-4 text-right font-semibold">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredCustomers.map((customer) => (
-                      <tr
-                        key={customer.id}
-                        className={`group cursor-pointer transition-colors hover:bg-slate-50 ${selectedCustomer?.id === customer.id ? 'bg-[#F8F8FC]' : 'bg-white'}`}
+                    {loading && (
+                      <tr><td colSpan={5} className="p-8 text-center text-slate-500">Loading customers...</td></tr>
+                    )}
+                    {!loading && filteredCustomers.length === 0 && (
+                      <tr><td colSpan={5} className="p-8 text-center text-slate-500">No customers found.</td></tr>
+                    )}
+                    {filteredCustomers.map(customer => (
+                      <tr 
+                        key={customer.id} 
+                        className={`hover:bg-slate-50 transition-colors cursor-pointer ${selectedCustomerId === customer.id ? 'bg-indigo-50/50' : ''}`}
                         onClick={() => setSelectedCustomerId(customer.id)}
                       >
-                        <td className="px-6 py-4 font-medium text-[#0F172A]">
-                          {customer.customerName}
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">{customer.gstNumber}</td>
-                        <td className="px-6 py-4 text-slate-600">{customer.contactPerson}</td>
                         <td className="px-6 py-4">
-                          <div className="text-[#0F172A]">{customer.phone}</div>
-                          <div className="text-xs text-slate-500">{customer.email}</div>
+                          <div className="font-semibold text-slate-900">{customer.name}</div>
+                          <div className="text-xs text-slate-500 mt-0.5">GST: {customer.gstNumber}</div>
                         </td>
                         <td className="px-6 py-4">
-                          <Badge variant={statusVariant(customer.accountStatus)} className="rounded-full shadow-none">{customer.accountStatus}</Badge>
+                          <div className="text-slate-700">{customer.contactPerson || 'N/A'}</div>
+                          <div className="text-xs text-slate-500 mt-0.5">{customer.contactEmail || customer.contactPhone}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
+                            {customer.paymentTermsDays} Days
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          {customer.status === 'Active' ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+                              <CheckCircle2 size={12} /> Active
+                            </span>
+                          ) : customer.status === 'Suspended' ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                              <AlertCircle size={12} /> Suspended
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-600/20">
+                              {customer.status}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-right">
-                          <Button
-                            variant="ghost"
+                          <Button 
+                            variant="ghost" 
                             size="sm"
-                            className="h-8 w-8 p-0 text-slate-400 opacity-0 group-hover:opacity-100 hover:text-[#6D28D9]"
-                            onClick={(e) => { e.stopPropagation(); setEditingCustomer(customer); setDialogOpen(true) }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleCustomerStatus(customer.id);
+                            }}
                           >
-                            <Edit3 size={14} />
+                            Toggle Status
                           </Button>
                         </td>
                       </tr>
@@ -318,188 +162,277 @@ export function CustomerModulePage({ company_id }: CustomerModulePageProps) {
               </div>
             </CardContent>
           </Card>
-
-          <Card className="border-none bg-[#FFFFFF] shadow-sm ring-1 ring-slate-200/50">
-            <CardHeader className="border-b border-slate-100 pb-5 pt-6">
-              <CardTitle className="text-lg font-medium text-[#0F172A]">Rate Information & Contract</CardTitle>
-              <CardDescription className="text-slate-500">Pricing parameters for {selectedCustomer?.customerName ?? 'selected account'}.</CardDescription>
-            </CardHeader>
-            <CardContent className="p-6">
-              {!selectedCustomer || !selectedRateConfig ? (
-                <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
-                  Select a customer record to view contract pricing.
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#A855F7]">Baseline Freight Pricing</p>
-                    <p className="mt-2 text-4xl font-semibold tracking-tight text-[#0F172A]">{formatMoney(selectedRateConfig.baselineFreightPricing)}<span className="text-lg font-normal text-slate-500"> / km</span></p>
-                  </div>
-                  
-                  <div className="h-px w-full bg-slate-100" />
-
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Vehicle Specific Rates</p>
-                      <div className="space-y-3">
-                        {selectedRateConfig.vehicleSpecificRates.map((item) => (
-                          <div key={item.vehicleType} className="flex items-center justify-between text-sm">
-                            <span className="text-slate-600">{item.vehicleType}</span>
-                            <strong className="font-medium text-[#0F172A]">{formatMoney(item.ratePerKm)} / km</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Operator Billing Tiers</p>
-                      <div className="space-y-3">
-                        {selectedRateConfig.operatorBillingTiers.map((item) => (
-                          <div key={item.tierName} className="flex items-center justify-between text-sm">
-                            <span className="text-slate-600">{item.tierName}</span>
-                            <strong className="font-medium text-[#0F172A]">{formatMoney(item.ratePerShift)} / shift</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="h-px w-full bg-slate-100" />
-
-                  <div>
-                    <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Fixed Route Costs</p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {selectedRateConfig.fixedRouteCosts.map((item) => (
-                        <div key={item.routeName} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-sm">
-                          <span className="text-slate-600">{item.routeName}</span>
-                          <strong className="font-medium text-[#0F172A]">{formatMoney(item.cost)}</strong>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
 
-        <Card className="border-none bg-[#FFFFFF] shadow-sm ring-1 ring-slate-200/50">
-          <CardHeader className="border-b border-slate-100 pb-0 pt-6">
-            <div className="flex flex-col gap-4 pb-5 md:flex-row md:items-center md:justify-between">
-              <div>
-                <CardTitle className="text-lg font-medium text-[#0F172A]">Customer Ledger</CardTitle>
-                <CardDescription className="text-slate-500">Trip history and revenue records.</CardDescription>
-              </div>
-              <Badge variant="outline" className="border-slate-200 bg-slate-50 text-[#0F172A]">
-                {selectedCustomer?.customerName ?? 'No Customer Selected'}
-              </Badge>
-            </div>
-            <Tabs defaultValue="trip-history" className="w-full">
-              <TabsList className="mb-[-1px] flex h-auto w-full justify-start gap-6 rounded-none bg-transparent p-0">
-                <TabsTrigger 
-                  value="trip-history" 
-                  className="rounded-none border-b-2 border-transparent pb-3 pt-2 text-sm font-medium text-slate-500 shadow-none data-[state=active]:border-[#6D28D9] data-[state=active]:bg-transparent data-[state=active]:text-[#6D28D9]"
-                >
-                  Trip History
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="revenue-history" 
-                  className="rounded-none border-b-2 border-transparent pb-3 pt-2 text-sm font-medium text-slate-500 shadow-none data-[state=active]:border-[#6D28D9] data-[state=active]:bg-transparent data-[state=active]:text-[#6D28D9]"
-                >
-                  Revenue History
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Tabs defaultValue="trip-history" className="w-full">
-              <TabsContent value="trip-history" className="m-0 border-none outline-none">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[840px] text-left text-sm">
-                    <thead className="bg-slate-50/50">
-                      <tr>
-                        <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Trip ID</th>
-                        <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Route Details</th>
-                        <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Assigned Vehicle</th>
-                        <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Date of Execution</th>
-                        <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {selectedTrips.map((trip) => (
-                        <tr key={trip.id} className="hover:bg-slate-50/50">
-                          <td className="px-6 py-4 font-medium text-[#0F172A]">{trip.tripId}</td>
-                          <td className="px-6 py-4 text-slate-600">{trip.routeDetails}</td>
-                          <td className="px-6 py-4 text-slate-600">{trip.assignedVehicle}</td>
-                          <td className="px-6 py-4 text-slate-600">{trip.dateOfExecution}</td>
-                          <td className="px-6 py-4">
-                            <Badge variant={tripVariant(trip.operationalStatus)} className="rounded-full shadow-none">{trip.operationalStatus}</Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+        {/* Right Column: Details & Contracts Panel */}
+        <div className="space-y-4">
+          {selectedCustomer ? (
+            <Card className="border-indigo-100 shadow-sm sticky top-6">
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900">{selectedCustomer.name}</h3>
+                    <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
+                      <FileText size={14} /> GST: {selectedCustomer.gstNumber}
+                    </p>
+                  </div>
                 </div>
-              </TabsContent>
 
-              <TabsContent value="revenue-history" className="m-0 border-none outline-none">
-                {!selectedRevenue ? (
-                  <div className="flex h-40 items-center justify-center bg-slate-50 text-sm text-slate-500">
-                    Revenue summary is unavailable for the selected customer.
-                  </div>
-                ) : (
-                  <div className="flex flex-col">
-                    <div className="grid grid-cols-1 gap-px bg-slate-100 md:grid-cols-2">
-                      <div className="bg-white p-6">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Revenue Generated</p>
-                        <p className="mt-2 text-3xl font-semibold tracking-tight text-[#0F172A]">{formatMoney(selectedRevenue.totalRevenueGenerated)}</p>
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Contact Details</h4>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex items-center gap-3 text-slate-700">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                          <Phone size={14} />
+                        </div>
+                        <div>
+                          <p className="font-medium">{selectedCustomer.contactPerson || 'No Contact Person'}</p>
+                          <p className="text-slate-500">{selectedCustomer.contactPhone || 'No Phone'}</p>
+                        </div>
                       </div>
-                      <div className="bg-white p-6">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Outstanding Balance</p>
-                        <p className="mt-2 text-3xl font-semibold tracking-tight text-[#6D28D9]">{formatMoney(selectedRevenue.outstandingBalance)}</p>
+                      <div className="flex items-center gap-3 text-slate-700">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                          <Mail size={14} />
+                        </div>
+                        <p>{selectedCustomer.contactEmail || 'No Email'}</p>
+                      </div>
+                      <div className="flex items-start gap-3 text-slate-700">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
+                          <MapPin size={14} />
+                        </div>
+                        <p className="mt-1.5">{selectedCustomer.billingAddress || 'No Address Provided'}</p>
                       </div>
                     </div>
-
-                    <div className="overflow-x-auto border-t border-slate-100">
-                      <table className="w-full min-w-[680px] text-left text-sm">
-                        <thead className="bg-slate-50/50">
-                          <tr>
-                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Invoice ID</th>
-                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
-                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Amount</th>
-                            <th className="border-b border-slate-100 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {selectedRevenue.invoices.map((invoice) => (
-                            <tr key={invoice.invoiceId} className="hover:bg-slate-50/50">
-                              <td className="px-6 py-4 font-medium text-[#0F172A]">{invoice.invoiceId}</td>
-                              <td className="px-6 py-4 text-slate-600">{invoice.invoiceDate}</td>
-                              <td className="px-6 py-4 text-slate-600">{formatMoney(invoice.amount)}</td>
-                              <td className="px-6 py-4">
-                                <Badge variant={invoiceVariant(invoice.status)} className="rounded-full shadow-none">{invoice.status}</Badge>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
                   </div>
-                )}
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-      </section>
 
-      <CustomerFormSheet
-        open={dialogOpen}
-        customer={editingCustomer}
-        onOpenChange={setDialogOpen}
-        onSave={saveCustomer}
+                  <div className="pt-4 border-t border-slate-100">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Contract & Rates</h4>
+                      <Button variant="ghost" size="sm" className="h-7 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50" onClick={() => setIsContractModalOpen(true)}>
+                        <Plus size={14} className="mr-1" /> Add Rate
+                      </Button>
+                    </div>
+                    
+                    {selectedCustomer.contracts && selectedCustomer.contracts.length > 0 ? (
+                      <div className="space-y-3">
+                        {selectedCustomer.contracts.map(contract => (
+                          <div key={contract.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-indigo-200">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-medium text-slate-900 text-sm">
+                                {contract.billingModel === 'PerKm' ? 'Per Kilometer' : contract.billingModel === 'FlatPerTrip' ? 'Flat Trip Rate' : 'Hourly Machinery'}
+                              </span>
+                              <span className="font-semibold text-indigo-700">
+                                ₹{contract.baseRate.toLocaleString()}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span>Min: ₹{contract.minimumBillingAmount.toLocaleString()}</span>
+                              <span>Since: {new Date(contract.effectiveFrom).toLocaleDateString()}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+                        <FileText className="mx-auto h-6 w-6 text-slate-400 mb-2" />
+                        <p className="text-sm font-medium text-slate-900">No active contracts</p>
+                        <p className="text-xs text-slate-500 mt-1">Add a rate contract to enable automated billing.</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="border-dashed border-slate-300 shadow-none bg-slate-50/50">
+              <CardContent className="flex flex-col items-center justify-center p-12 text-center h-[500px]">
+                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4">
+                  <Building2 className="h-8 w-8 text-slate-400" />
+                </div>
+                <h3 className="text-lg font-medium text-slate-900">No Customer Selected</h3>
+                <p className="mt-2 text-sm text-slate-500 max-w-[200px]">
+                  Select a customer from the directory to view their profile and contract rates.
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      <CreateCustomerDialog 
+        open={isCustomerModalOpen} 
+        onOpenChange={setIsCustomerModalOpen} 
+        onSave={(data) => {
+          createCustomer(data)
+          setIsCustomerModalOpen(false)
+        }} 
       />
-    </main>
+
+      <AddContractDialog
+        open={isContractModalOpen}
+        onOpenChange={setIsContractModalOpen}
+        onSave={(data) => {
+          if (selectedCustomerId) {
+            addCustomerContract(selectedCustomerId, data)
+            setIsContractModalOpen(false)
+          }
+        }}
+      />
+    </section>
   )
 }
 
-export default CustomerModulePage
+function CreateCustomerDialog({
+  open,
+  onOpenChange,
+  onSave
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSave: (data: Omit<Customer, 'id' | 'contracts'>) => void
+}) {
+  const [name, setName] = useState('')
+  const [gstNumber, setGstNumber] = useState('')
+  const [contactPerson, setContactPerson] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [contactEmail, setContactEmail] = useState('')
+  const [billingAddress, setBillingAddress] = useState('')
+  const [paymentTermsDays, setPaymentTermsDays] = useState(30)
+  
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Create New Customer</DialogTitle>
+          <DialogDescription>Add a new commercial client to the system.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          onSave({ name, gstNumber, contactPerson, contactPhone, contactEmail, billingAddress, paymentTermsDays, status: 'Active' })
+          setName('')
+          setGstNumber('')
+          setContactPerson('')
+          setContactPhone('')
+          setContactEmail('')
+          setBillingAddress('')
+          setPaymentTermsDays(30)
+        }} className="space-y-4 mt-2">
+          
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Company Name *</label>
+            <Input value={name} onChange={e => setName(e.target.value)} required placeholder="e.g. Acme Corp" />
+          </div>
 
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">GST Number *</label>
+            <Input value={gstNumber} onChange={e => setGstNumber(e.target.value)} required placeholder="e.g. 29ABCDE1234F1Z5" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Contact Person</label>
+              <Input value={contactPerson} onChange={e => setContactPerson(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700">Phone</label>
+              <Input value={contactPhone} onChange={e => setContactPhone(e.target.value)} type="tel" />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Email Address</label>
+            <Input value={contactEmail} onChange={e => setContactEmail(e.target.value)} type="email" />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Billing Address</label>
+            <Input value={billingAddress} onChange={e => setBillingAddress(e.target.value)} />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Credit Terms (Days)</label>
+            <Input value={paymentTermsDays} onChange={e => setPaymentTermsDays(parseInt(e.target.value) || 0)} type="number" min={0} />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">Save Customer</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function AddContractDialog({
+  open,
+  onOpenChange,
+  onSave
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onSave: (data: Omit<CustomerContract, 'id' | 'customerId'>) => void
+}) {
+  const [billingModel, setBillingModel] = useState<'PerKm' | 'FlatPerTrip' | 'HourlyMachinery'>('FlatPerTrip')
+  const [baseRate, setBaseRate] = useState(0)
+  const [minimumBillingAmount, setMinimumBillingAmount] = useState(0)
+  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().split('T')[0])
+  const [notes, setNotes] = useState('')
+  
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Add Rate Contract</DialogTitle>
+          <DialogDescription>Define pricing metrics for this customer.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          onSave({ 
+            billingModel, 
+            baseRate, 
+            minimumBillingAmount, 
+            effectiveFrom: new Date(effectiveFrom).toISOString(), 
+            notes 
+          })
+        }} className="space-y-4 mt-2">
+          
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Billing Model</label>
+            <Select value={billingModel} onChange={e => setBillingModel(e.target.value as any)}>
+              <option value="FlatPerTrip">Flat Per Trip</option>
+              <option value="PerKm">Per Kilometer</option>
+              <option value="HourlyMachinery">Hourly Machinery</option>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Base Rate (₹)</label>
+            <Input value={baseRate} onChange={e => setBaseRate(parseFloat(e.target.value) || 0)} type="number" step="0.01" required />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Min. Billing Amount (₹)</label>
+            <Input value={minimumBillingAmount} onChange={e => setMinimumBillingAmount(parseFloat(e.target.value) || 0)} type="number" step="0.01" />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Effective Date</label>
+            <Input value={effectiveFrom} onChange={e => setEffectiveFrom(e.target.value)} type="date" required />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-slate-700">Notes (Optional)</label>
+            <Input value={notes} onChange={e => setNotes(e.target.value)} />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700">Save Rate</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

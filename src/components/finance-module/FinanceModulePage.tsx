@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, X, DollarSign, FileText, Wallet, Search, Banknote, Download } from 'lucide-react'
+import { Check, X, DollarSign, FileText, Wallet, Search, Banknote, Download, Plus } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog'
 import { type ExpenseRecord, type PayrollEntry, type Invoice } from '../../types/finance'
-import { fetchExpenses, fetchPayrollEstimate, fetchInvoices, updateExpense, payInvoice } from '../../api/services/finance'
+import { fetchExpenses, fetchPayrollEstimate, fetchInvoices, updateExpense, payInvoice, createInvoice } from '../../api/services/finance'
 
 interface FinanceModulePageProps {
   company_id: string
@@ -35,6 +36,13 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
   const [activeTab, setActiveTab] = useState('expenses')
   const [expenseFilter, setExpenseFilter] = useState<'All' | ExpenseRecord['status']>('Pending')
   const [searchQuery, setSearchQuery] = useState('')
+  const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false)
+  const [newInvoice, setNewInvoice] = useState({
+    customerName: '',
+    invoiceDate: new Date().toISOString().split('T')[0],
+    dueDate: '',
+    amount: 0,
+  })
   const queryClient = useQueryClient()
 
   const handleExpenseStatusUpdate = async (expense: ExpenseRecord, newStatus: ExpenseRecord['status']) => {
@@ -52,6 +60,22 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
       queryClient.invalidateQueries({ queryKey: ['invoices', company_id] })
     } catch (error) {
       console.error('Failed to pay invoice', error)
+    }
+  }
+
+  const handleCreateInvoice = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      await createInvoice(company_id, {
+        ...newInvoice,
+        amountPaid: 0,
+        status: 'Outstanding'
+      } as any)
+      setIsInvoiceDialogOpen(false)
+      setNewInvoice({ customerName: '', invoiceDate: new Date().toISOString().split('T')[0], dueDate: '', amount: 0 })
+      queryClient.invalidateQueries({ queryKey: ['invoices', company_id] })
+    } catch (error) {
+      console.error('Failed to create invoice', error)
     }
   }
 
@@ -300,6 +324,67 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
             </TabsContent>
 
             <TabsContent value="invoices" className="space-y-4">
+              <div className="flex justify-end">
+                <Dialog open={isInvoiceDialogOpen} onOpenChange={setIsInvoiceDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="gap-2 bg-[#6D28D9] text-white hover:bg-[#8B5CF6]">
+                      <Plus size={16} /> Create Invoice
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Create New Invoice</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleCreateInvoice} className="grid gap-4 py-4">
+                      <div className="grid gap-2">
+                        <label htmlFor="customerName" className="text-sm font-medium text-slate-700">Customer Name</label>
+                        <Input
+                          id="customerName"
+                          required
+                          value={newInvoice.customerName}
+                          onChange={(e) => setNewInvoice({ ...newInvoice, customerName: e.target.value })}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                          <label htmlFor="invoiceDate" className="text-sm font-medium text-slate-700">Invoice Date</label>
+                          <Input
+                            id="invoiceDate"
+                            type="date"
+                            required
+                            value={newInvoice.invoiceDate}
+                            onChange={(e) => setNewInvoice({ ...newInvoice, invoiceDate: e.target.value })}
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <label htmlFor="dueDate" className="text-sm font-medium text-slate-700">Due Date</label>
+                          <Input
+                            id="dueDate"
+                            type="date"
+                            required
+                            value={newInvoice.dueDate}
+                            onChange={(e) => setNewInvoice({ ...newInvoice, dueDate: e.target.value })}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid gap-2">
+                        <label htmlFor="amount" className="text-sm font-medium text-slate-700">Total Amount (₹)</label>
+                        <Input
+                          id="amount"
+                          type="number"
+                          required
+                          min="1"
+                          value={newInvoice.amount || ''}
+                          onChange={(e) => setNewInvoice({ ...newInvoice, amount: Number(e.target.value) })}
+                        />
+                      </div>
+                      <Button type="submit" className="mt-4 bg-[#6D28D9] hover:bg-[#8B5CF6]">
+                        Create Invoice
+                      </Button>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
               <div className="overflow-x-auto rounded-xl border border-violet-100">
                 <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
                   <thead className="bg-violet-50/80">

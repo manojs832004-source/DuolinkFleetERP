@@ -30,3 +30,8 @@ export const updateExpense = async (companyId: string, id: string, expense: Expe
 export const payInvoice = async (companyId: string, id: string): Promise<void> => {
   await apiClient.put(`/invoices/${id}/pay`, {}, { headers: { 'x-company-id': companyId } })
 }
+
+export const createInvoice = async (companyId: string, invoice: Omit<Invoice, 'id' | 'company_id'>): Promise<Invoice> => {
+  const response = await apiClient.post<Invoice>('/invoices', invoice, { headers: { 'x-company-id': companyId } })
+  return response.data
+}

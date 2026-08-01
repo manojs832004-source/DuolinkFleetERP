@@ -33,8 +33,8 @@ namespace DuolinkERP.Api.Controllers
                 .Where(d => d.CompanyId == CompanyId && d.Status == "Active")
                 .ToListAsync();
 
-            var completedTrips = await _context.Trips
-                .Where(t => t.CompanyId == CompanyId && t.Status == "Completed")
+            var allTrips = await _context.Trips
+                .Where(t => t.CompanyId == CompanyId)
                 .ToListAsync();
 
             var estimates = new List<Payroll>();
@@ -42,11 +42,13 @@ namespace DuolinkERP.Api.Controllers
             foreach (var driver in drivers)
             {
                 var driverName = $"{driver.FirstName} {driver.LastName}";
-                var driverTripsCount = completedTrips.Count(t => t.AssignedDriver == driverName);
+                var driverCompletedTripsCount = allTrips.Count(t => t.AssignedDriver == driverName && t.Status == "Completed");
+                var driverCancelledTripsCount = allTrips.Count(t => t.AssignedDriver == driverName && t.Status == "Cancelled");
                 
                 decimal baseSalary = 3000m;
-                decimal tripBonus = driverTripsCount * 50m;
-                decimal netPay = baseSalary + tripBonus;
+                decimal tripBonus = driverCompletedTripsCount * 50m;
+                decimal deductions = driverCancelledTripsCount * 20m;
+                decimal netPay = baseSalary + tripBonus - deductions;
 
                 estimates.Add(new Payroll
                 {
@@ -55,7 +57,7 @@ namespace DuolinkERP.Api.Controllers
                     Role = "Driver",
                     BaseSalary = baseSalary,
                     Advances = tripBonus,
-                    Deductions = 0m,
+                    Deductions = deductions,
                     NetPay = netPay
                 });
             }

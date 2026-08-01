@@ -24,6 +24,7 @@ namespace DuolinkERP.Api.Data
         public DbSet<Driver> Drivers { get; set; }
         public DbSet<Operator> Operators { get; set; }
         public DbSet<Customer> Customers { get; set; }
+        public DbSet<CustomerContract> CustomerContracts { get; set; }
         public DbSet<Trip> Trips { get; set; }
         public DbSet<Expense> Expenses { get; set; }
         public DbSet<Payroll> Payrolls { get; set; }

@@ -107,7 +107,7 @@ function CreateTripDialog({
               >
                 <option value="">Select a vehicle...</option>
                 {vehicles.map((v) => (
-                  <option key={v.id} value={v.id}>
+                  <option key={v.id} value={v.name}>
                     {v.identifier} - {v.name}
                   </option>
                 ))}
@@ -123,7 +123,7 @@ function CreateTripDialog({
               >
                 <option value="">Select a driver...</option>
                 {drivers.map((d) => (
-                  <option key={d.id} value={d.id}>
+                  <option key={d.id} value={d.name}>
                     {d.identifier} - {d.name}
                   </option>
                 ))}

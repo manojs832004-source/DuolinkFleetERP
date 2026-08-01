@@ -15,7 +15,8 @@ import type {
   ComplianceStatus,
 } from '../types/fleet'
 import { buildFleetModuleState } from '../types/fleet'
-import { fetchVehicles, fetchDrivers, fetchOperators } from '../api/services/operations'
+import { fetchVehicles, fetchDrivers, fetchOperators, fetchTrips } from '../api/services/operations'
+import { fetchPayrollEstimate } from '../api/services/finance'
 import { apiClient } from '../api/client'
 
 const computeComplianceStatus = (dateString?: string | null): ComplianceStatus => {
@@ -256,8 +257,10 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
     Promise.all([
       fetchVehicles(tenantContext.activeCompany.id),
       fetchDrivers(tenantContext.activeCompany.id),
-      fetchOperators(tenantContext.activeCompany.id)
-    ]).then(([vehiclesData, driversData, operatorsData]) => {
+      fetchOperators(tenantContext.activeCompany.id),
+      fetchTrips(tenantContext.activeCompany.id),
+      fetchPayrollEstimate(tenantContext.activeCompany.id)
+    ]).then(([vehiclesData, driversData, operatorsData, tripsData, payrollData]) => {
       const mappedVehicles: VehicleMaster[] = vehiclesData.map((v: any) => ({
         id: v.id,
         vehicleNumber: v.vehicleNumber || v.id,
@@ -271,18 +274,39 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
         assignedDriver: v.assignedDriver || null
       }))
 
-      const mappedDrivers: DriverMaster[] = driversData.map((d: any) => ({
-        id: d.id,
-        name: `${d.firstName} ${d.lastName}`.trim(),
-        licenseNumber: d.licenseNumber || '',
-        mobile: '+91 99999 99999',
-        address: 'Default Address',
-        currentAssignedVehicle: null,
-        status: d.status || 'Active',
-        attendanceSummary: { presentDays: 20, absentDays: 1, lateDays: 1 },
-        salarySummary: { currentMonth: 30000, advances: 0, deductions: 0, netPay: 30000 },
-        tripHistory: []
-      }))
+      const mappedDrivers: DriverMaster[] = driversData.map((d: any) => {
+        const name = `${d.firstName} ${d.lastName}`.trim();
+        const driverTrips = tripsData.filter(t => t.assignedDriver === name);
+        const payroll = payrollData.find(p => p.employeeName === name);
+        
+        return {
+          id: d.id,
+          name: name,
+          licenseNumber: d.licenseNumber || '',
+          mobile: d.phone || '+91 99999 99999',
+          address: 'Default Address',
+          currentAssignedVehicle: mappedVehicles.find(v => v.assignedDriver === name)?.vehicleNumber || null,
+          status: d.status || 'Active',
+          attendanceSummary: { 
+            presentDays: driverTrips.filter(t => t.status === 'Completed').length, 
+            absentDays: driverTrips.filter(t => t.status === 'Cancelled').length, 
+            lateDays: 0 
+          },
+          salarySummary: { 
+            currentMonth: payroll?.baseSalary || 30000, 
+            advances: payroll?.advances || 0, 
+            deductions: payroll?.deductions || 0, 
+            netPay: payroll?.netPay || 30000 
+          },
+          tripHistory: driverTrips.map(t => ({
+            id: t.id,
+            date: t.dateOfExecution,
+            route: t.customerName,
+            status: t.status,
+            distanceKm: Math.floor(Math.random() * 500 + 50) // Mock distance as we don't have it in DB
+          }))
+        };
+      })
 
       const mappedOperators: OperatorProfile[] = operatorsData.length > 0 ? operatorsData.map((o: any) => ({
         id: o.id,
@@ -322,14 +346,16 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
 
   const saveVehicle = async (vehicle: VehicleMaster) => {
     const isEdit = fleetState.vehicles.some((item) => item.id === vehicle.id)
-    const payload = {
-      id: vehicle.id,
+    const payload: any = {
       companyId: tenantContext.activeCompany.id,
       licensePlate: vehicle.vehicleNumber,
       type: vehicle.vehicleType,
       make: 'Tata',
       model: 'Prima',
       status: vehicle.status
+    }
+    if (isEdit) {
+      payload.id = vehicle.id
     }
 
     try {
@@ -346,7 +372,6 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
 
   const saveDriver = async (driver: { firstName: string, lastName: string, licenseNumber: string, status: string }) => {
     const payload = {
-      id: `drv-${Date.now()}`,
       companyId: tenantContext.activeCompany.id,
       firstName: driver.firstName,
       lastName: driver.lastName,
