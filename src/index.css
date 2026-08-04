@@ -10,6 +10,51 @@
   --card: #ffffff;
   --text: #0f172a;
   --border: #e7e5f5;
+  --glow-violet: rgba(139, 92, 246, 0.35);
+  --glow-indigo: rgba(99, 102, 241, 0.25);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.25);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(139, 92, 246, 0.2); }
+  50%      { box-shadow: 0 0 20px rgba(139, 92, 246, 0.45); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 * {
@@ -27,7 +72,32 @@ body {
   font-family: 'Manrope', sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at 8% 10%, rgba(139, 92, 246, 0.14), transparent 36%),
-    radial-gradient(circle at 90% 0%, rgba(109, 40, 217, 0.16), transparent 34%),
+    radial-gradient(ellipse at 10% 5%, rgba(139, 92, 246, 0.12), transparent 50%),
+    radial-gradient(ellipse at 85% 5%, rgba(99, 102, 241, 0.10), transparent 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(168, 85, 247, 0.06), transparent 55%),
     linear-gradient(180deg, #fcfbff 0%, var(--background) 40%, #f2f1fb 100%);
+  background-size: 100% 100%;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.2);
+  border-radius: 100px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.4);
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.2);
+  color: #1e1b4b;
 }

@@ -134,16 +134,18 @@ export default function DocumentCompliancePage({ company_id }: DocumentComplianc
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 font-sans text-[#0F172A]">
-      <Card className="border-violet-200/70 bg-gradient-to-r from-white via-white to-violet-50/80">
+      <Card className="border-white/40 bg-white/60 backdrop-blur-xl shadow-sm ring-1 ring-slate-200/50">
         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-[#6D28D9]">Compliance & Safety</p>
-            <h1 className="mt-2 font-['Sora'] text-2xl font-semibold text-slate-900 md:text-3xl">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] font-semibold text-slate-400">Compliance & Safety</span>
+            </div>
+            <h1 className="font-['Sora'] text-3xl font-bold tracking-tight text-slate-900 md:text-3xl">
               Document Vault
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button className="bg-[#6D28D9] hover:bg-[#8B5CF6] gap-2" onClick={() => setIsUploadModalOpen(true)}>
+            <Button className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/20 gap-2" onClick={() => setIsUploadModalOpen(true)}>
               <UploadCloud size={16} /> Upload Document
             </Button>
           </div>
@@ -151,14 +153,14 @@ export default function DocumentCompliancePage({ company_id }: DocumentComplianc
       </Card>
 
       {alerts.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <ShieldAlert size={18} className="text-[#6D28D9]" /> 
+            <ShieldAlert size={18} className="text-violet-600" /> 
             Action Required
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {alerts.map((alert) => (
-              <div key={alert.id} className={`flex flex-col justify-between rounded-lg border p-4 shadow-sm ${getUrgencyColors(alert.urgency)}`}>
+              <div key={alert.id} className={`flex flex-col justify-between rounded-xl border p-4 shadow-sm backdrop-blur-sm transition-all hover:shadow-md ${getUrgencyColors(alert.urgency)}`}>
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5">{getUrgencyIcon(alert.urgency)}</div>
                   <div>
@@ -167,7 +169,7 @@ export default function DocumentCompliancePage({ company_id }: DocumentComplianc
                   </div>
                 </div>
                 <div className="mt-4 flex justify-end">
-                  <Button size="sm" variant="outline" className="h-8 bg-white/50 hover:bg-white text-xs">Renew Now</Button>
+                  <Button size="sm" variant="outline" className="h-8 bg-white/60 hover:bg-white text-xs shadow-sm">Renew Now</Button>
                 </div>
               </div>
             ))}
@@ -175,62 +177,62 @@ export default function DocumentCompliancePage({ company_id }: DocumentComplianc
         </div>
       )}
 
-      <Card className="border-violet-200/70 shadow-sm mt-2">
-        <CardHeader className="pb-4 border-b border-violet-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/50 backdrop-blur-sm shadow-sm transition-all flex flex-col mt-2 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
+        <CardHeader className="border-b border-slate-100/80 pb-5 pt-6 bg-slate-50/50 backdrop-blur-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-              <ShieldCheck size={18} className="text-[#8B5CF6]" />
+            <CardTitle className="text-lg font-medium text-slate-900 flex items-center gap-2">
+              <ShieldCheck size={18} className="text-violet-600" />
               Master Compliance Registry
             </CardTitle>
-            <CardDescription>All regulatory and operational documents on file</CardDescription>
+            <CardDescription className="text-slate-500">All regulatory and operational documents on file</CardDescription>
           </div>
           <div className="relative w-full md:w-72">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <Input
               placeholder="Search assets or types..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
+              className="h-9 border-slate-200 bg-white/80 pl-9 text-sm focus-visible:ring-violet-500 shadow-sm"
             />
           </div>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
-              <thead className="bg-violet-50/80">
+            <table className="w-full min-w-[900px] text-left text-sm whitespace-nowrap">
+              <thead className="bg-slate-50/60 backdrop-blur-md">
                 <tr>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600">Document Type</th>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600">Linked Asset</th>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600">Upload Date</th>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600">Expiry Date</th>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600">Status</th>
-                  <th className="border-b border-violet-100 px-6 py-4 font-semibold text-slate-600 text-right">Actions</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Document Type</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Linked Asset</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Upload Date</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Expiry Date</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
+                  <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100/50 bg-white/40">
                 {filteredDocuments.map((doc) => {
                   const calculatedStatus = getCalculatedStatus(doc.expiryDate)
                   return (
-                    <tr key={doc.id} className="bg-white transition hover:bg-violet-50/50 group">
-                      <td className="border-b border-violet-50 px-6 py-4 font-medium text-slate-900">
+                    <tr key={doc.id} className="group transition-colors hover:bg-violet-50/50 cursor-pointer">
+                      <td className="px-6 py-4 font-medium text-slate-900">
                         {doc.documentType}
                       </td>
-                      <td className="border-b border-violet-50 px-6 py-4 font-medium text-[#6D28D9]">
+                      <td className="px-6 py-4 font-medium text-violet-600">
                         {doc.linkedAsset}
                       </td>
-                      <td className="border-b border-violet-50 px-6 py-4 text-slate-600">{doc.uploadDate}</td>
-                      <td className="border-b border-violet-50 px-6 py-4 text-slate-600">{doc.expiryDate}</td>
-                      <td className="border-b border-violet-50 px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-white/20 ${calculatedStatus.bg}`}>
+                      <td className="px-6 py-4 text-slate-700">{doc.uploadDate}</td>
+                      <td className="px-6 py-4 text-slate-700">{doc.expiryDate}</td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-white/20 shadow-sm ${calculatedStatus.bg}`}>
                           {calculatedStatus.label}
                         </span>
                       </td>
-                      <td className="border-b border-violet-50 px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Button size="sm" variant="outline" className="h-8 gap-1 text-slate-600 hover:text-slate-900" onClick={() => setViewingDocument(doc)}>
+                          <Button size="sm" variant="ghost" className="h-8 gap-1 text-slate-600 hover:text-slate-900" onClick={() => setViewingDocument(doc)}>
                             <Eye size={14} /> View
                           </Button>
-                          <Button size="sm" variant="outline" className="h-8 gap-1 text-[#6D28D9] hover:bg-violet-50 hover:border-violet-200">
+                          <Button size="sm" variant="ghost" className="h-8 gap-1 text-violet-600 hover:bg-violet-50 hover:text-violet-700">
                             <RefreshCw size={14} /> Renew
                           </Button>
                         </div>

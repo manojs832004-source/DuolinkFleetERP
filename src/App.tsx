@@ -739,123 +739,72 @@ function SuperAdminLayout({ onLogout }: { onLogout: () => void }) {
 
 function TenantLayout({ companyId, onLogout }: { companyId: string, onLogout: () => void }) {
   const location = useLocation()
-  
+
+  const navItems = [
+    { to: '/app/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/app/customers', icon: Users, label: 'Customers' },
+    { to: '/app/operations', icon: Activity, label: 'Operations' },
+    { to: '/app/tracking', icon: MapPin, label: 'Live Tracking' },
+    { to: '/app/fleet', icon: Truck, label: 'Fleet' },
+    { to: '/app/finance', icon: Banknote, label: 'Finance' },
+    { to: '/app/maintenance', icon: Wrench, label: 'Maintenance' },
+    { to: '/app/documents', icon: ShieldCheck, label: 'Compliance' },
+    { to: '/app/reports', icon: BarChart3, label: 'Reports' },
+  ]
+
   return (
-    <div className="flex h-screen w-full bg-[#F8F8FC] font-sans text-[#0F172A]">
-      <aside className="flex w-64 flex-col border-r border-slate-200 bg-white">
-        <div className="flex h-16 items-center border-b border-slate-200 px-6">
-          <span className="text-lg font-bold tracking-tight text-[#6D28D9]">Duolink App</span>
+    <div className="flex h-screen w-full font-sans text-slate-900 overflow-hidden bg-slate-50">
+      <aside className="relative flex w-64 flex-col overflow-hidden bg-gradient-to-b from-[#1e1b4b] via-[#312e81] to-[#1e1b4b] shadow-2xl z-20">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2l2 3-2 3zm0-11V12H0v2h20v2l2-3-2-3z'/%3E%3C/g%3E%3C/svg%3E")` }} />
+
+        <div className="relative flex h-16 items-center gap-3 px-6">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-400 to-indigo-500 shadow-lg shadow-violet-500/30">
+            <Truck className="h-4 w-4 text-white" />
+          </div>
+          <span className="text-lg font-bold tracking-tight text-white">Duolink</span>
         </div>
-        <nav className="flex-1 space-y-1 p-4">
-          <Link
-            to="/app/dashboard"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/dashboard'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <LayoutDashboard size={18} />
-            Dashboard
-          </Link>
-          <Link
-            to="/app/customers"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/customers'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <Users size={18} />
-            Customers
-          </Link>
-          <Link
-            to="/app/operations"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/operations'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <Activity size={18} />
-            Operations
-          </Link>
-          <Link
-            to="/app/tracking"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/tracking'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <MapPin size={18} />
-            Live Tracking
-          </Link>
-          <Link
-            to="/app/fleet"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/fleet'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <Truck size={18} />
-            Fleet
-          </Link>
-          <Link
-            to="/app/finance"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/finance'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <Banknote size={18} />
-            Finance
-          </Link>
-          <Link
-            to="/app/maintenance"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/maintenance'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <Wrench size={18} />
-            Maintenance
-          </Link>
-          <Link
-            to="/app/documents"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/documents'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <ShieldCheck size={18} />
-            Compliance
-          </Link>
-          <Link
-            to="/app/reports"
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-              location.pathname === '/app/reports'
-                ? 'bg-[#F8F8FC] text-[#6D28D9]'
-                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <BarChart3 size={18} />
-            Reports
-          </Link>
+        <div className="mx-4 h-px bg-gradient-to-r from-transparent via-violet-400/30 to-transparent" />
+
+        <nav className="flex-1 space-y-0.5 p-3 mt-2">
+          {navItems.map(({ to, icon: Icon, label }) => {
+            const isActive = location.pathname === to
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? 'bg-white/15 text-white shadow-lg shadow-violet-500/10'
+                    : 'text-violet-200/70 hover:bg-white/[0.07] hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gradient-to-b from-violet-300 to-indigo-400 shadow-[0_0_8px_rgba(139,92,246,0.5)]" />
+                )}
+                <Icon size={18} className={isActive ? 'text-violet-300' : 'text-violet-300/50 group-hover:text-violet-300/80 transition-colors'} />
+                {label}
+              </Link>
+            )
+          })}
         </nav>
-        <div className="border-t border-slate-200 p-4">
-          <Button variant="ghost" className="w-full justify-start gap-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900" onClick={onLogout}>
+
+        <div className="relative p-3">
+          <div className="mx-1 mb-3 h-px bg-gradient-to-r from-transparent via-violet-400/20 to-transparent" />
+          <Button variant="ghost" className="w-full justify-start gap-3 rounded-xl text-violet-200/60 hover:bg-white/[0.07] hover:text-white" onClick={onLogout}>
             <LogOut size={18} />
             Sign Out
           </Button>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-6 md:p-8 lg:p-10">
+      
+      <main className="relative flex-1 overflow-y-auto bg-slate-50">
+        <div className="absolute inset-0 z-0 pointer-events-none opacity-40"
+          style={{
+            backgroundImage: `radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                              radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.08) 0%, transparent 50%)`
+          }}
+        />
+        <div className="relative z-10 p-6 md:p-8 lg:p-10 min-h-full">
           <Outlet />
         </div>
       </main>

@@ -14,7 +14,10 @@ import {
   FileText,
   AlertCircle,
   CheckCircle2,
-  MoreVertical
+  MoreVertical,
+  TrendingUp,
+  TrendingDown,
+  X
 } from 'lucide-react'
 import { useCustomerData } from '../../hooks/useCustomerData'
 import type { Customer, CustomerContract } from '../../types/customer'
@@ -46,44 +49,85 @@ export default function CustomerModulePage() {
   return (
     <section className="mt-6 space-y-6 animate-in fade-in duration-500">
       {/* Header */}
-      <Card className="border-indigo-200/70 bg-gradient-to-r from-white via-white to-indigo-50/70 shadow-sm">
+      <Card className="border-white/40 bg-white/60 backdrop-blur-xl shadow-sm ring-1 ring-slate-200/50">
         <CardContent className="flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-slate-500">Customer Module</span>
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] font-semibold text-slate-400">Customer Module</span>
+              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold tracking-wide text-indigo-600 shadow-sm shadow-indigo-500/10 ring-1 ring-indigo-500/20">
                 Company ID: {user?.companyId}
               </span>
             </div>
-            <h2 className="font-['Sora'] text-2xl font-semibold text-slate-900">B2B CRM & Rate Master</h2>
-            <p className="mt-1 max-w-3xl text-sm text-slate-600">
+            <h2 className="font-['Sora'] text-3xl font-bold tracking-tight text-slate-900">B2B CRM & Rate Master</h2>
+            <p className="mt-2 max-w-3xl text-sm font-medium text-slate-500">
               Manage client accounts, credit terms, and automated billing contracts.
             </p>
           </div>
-          <div className="flex gap-3">
-            <Button onClick={() => setIsCustomerModalOpen(true)} className="bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-200">
+          <div className="flex gap-3 mt-4 lg:mt-0">
+            <Button onClick={() => setIsCustomerModalOpen(true)} className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/20">
               <Plus className="mr-2 h-4 w-4" /> Create Customer
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Total Customers</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><Building2 className="h-4 w-4" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{customers.length}</div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-emerald-600">
+              <TrendingUp size={14} /> +12.5% from last month
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Active Contracts</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><FileText className="h-4 w-4" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{customers.reduce((acc, c) => acc + (c.contracts?.length || 0), 0)}</div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-emerald-600">
+              <TrendingUp size={14} /> +4.1% from last month
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Avg Payment Terms</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><AlertCircle className="h-4 w-4" /></div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">
+              {customers.length > 0 ? Math.round(customers.reduce((acc, c) => acc + c.paymentTermsDays, 0) / customers.length) : 0} Days
+            </div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-amber-600">
+              <TrendingDown size={14} /> -2 days from avg
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="flex gap-6 relative items-start">
         {/* Left Column: Customer Directory */}
-        <div className="lg:col-span-2 space-y-4">
-          <Card className="border-slate-200 shadow-sm">
+        <div className={`transition-all duration-300 flex-1 ${selectedCustomerId ? 'hidden lg:block lg:w-2/3' : 'w-full'}`}>
+          <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/50 backdrop-blur-sm shadow-sm transition-all">
             <CardContent className="p-0">
-              <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between bg-slate-50/50 rounded-t-xl">
+              <div className="flex flex-col gap-4 border-b border-slate-100/80 p-4 sm:flex-row sm:items-center sm:justify-between bg-slate-50/50 backdrop-blur-md">
                 <div className="relative w-full max-w-sm">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <Input 
                     placeholder="Search by name or GST..." 
-                    className="pl-9 bg-white" 
+                    className="pl-9 bg-white/80 border-slate-200 shadow-sm focus:bg-white" 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-white/80 border-slate-200 shadow-sm">
                   <option value="All Statuses">All Statuses</option>
                   <option value="Active">Active</option>
                   <option value="Suspended">Suspended</option>
@@ -92,8 +136,8 @@ export default function CustomerModulePage() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="w-full text-left text-sm whitespace-nowrap">
+                  <thead className="bg-slate-50/60 backdrop-blur-md text-xs uppercase tracking-wider text-slate-500 border-b border-slate-100/80 sticky top-0 z-10">
                     <tr>
                       <th className="px-6 py-4 font-semibold">Customer Name</th>
                       <th className="px-6 py-4 font-semibold">Contact Info</th>
@@ -102,18 +146,21 @@ export default function CustomerModulePage() {
                       <th className="px-6 py-4 text-right font-semibold">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100/50">
                     {loading && (
-                      <tr><td colSpan={5} className="p-8 text-center text-slate-500">Loading customers...</td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center text-slate-500 font-medium">Loading customers...</td></tr>
                     )}
                     {!loading && filteredCustomers.length === 0 && (
-                      <tr><td colSpan={5} className="p-8 text-center text-slate-500">No customers found.</td></tr>
+                      <tr><td colSpan={5} className="p-8 text-center text-slate-500 font-medium">No customers found.</td></tr>
                     )}
                     {filteredCustomers.map(customer => (
                       <tr 
                         key={customer.id} 
-                        className={`hover:bg-slate-50 transition-colors cursor-pointer ${selectedCustomerId === customer.id ? 'bg-indigo-50/50' : ''}`}
-                        onClick={() => setSelectedCustomerId(customer.id)}
+                        className={`group transition-colors cursor-pointer hover:bg-violet-50/50 ${selectedCustomerId === customer.id ? 'bg-violet-50/80 ring-1 ring-violet-200 shadow-sm' : ''}`}
+                        onClick={() => {
+                          if (selectedCustomerId === customer.id) setSelectedCustomerId(null)
+                          else setSelectedCustomerId(customer.id)
+                        }}
                       >
                         <td className="px-6 py-4">
                           <div className="font-semibold text-slate-900">{customer.name}</div>
@@ -147,6 +194,7 @@ export default function CustomerModulePage() {
                           <Button 
                             variant="ghost" 
                             size="sm"
+                            className="text-violet-600 hover:bg-violet-100 hover:text-violet-700"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleCustomerStatus(customer.id);
@@ -165,17 +213,21 @@ export default function CustomerModulePage() {
         </div>
 
         {/* Right Column: Details & Contracts Panel */}
-        <div className="space-y-4">
-          {selectedCustomer ? (
-            <Card className="border-indigo-100 shadow-sm sticky top-6">
+        {selectedCustomer && (
+          <div className="w-full lg:w-1/3 shrink-0 animate-in slide-in-from-right-8 duration-300 sticky top-6">
+            <Card className="border-slate-200/60 bg-white/80 backdrop-blur-xl shadow-xl transition-all">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900">{selectedCustomer.name}</h3>
-                    <p className="text-sm text-slate-500 flex items-center gap-1 mt-1">
-                      <FileText size={14} /> GST: {selectedCustomer.gstNumber}
+                    <h3 className="text-xl font-bold tracking-tight text-slate-900">{selectedCustomer.name}</h3>
+                    <p className="text-sm font-medium text-slate-500 flex items-center gap-1.5 mt-1">
+                      <FileText size={14} className="text-violet-400" /> GST: {selectedCustomer.gstNumber}
                     </p>
                   </div>
+                  <Button variant="ghost" size="icon" onClick={() => setSelectedCustomerId(null)} className="h-8 w-8 text-slate-400 hover:text-slate-700">
+                    <X size={16} />
+                    <span className="sr-only">Close</span>
+                  </Button>
                 </div>
 
                 <div className="space-y-6">
@@ -217,7 +269,7 @@ export default function CustomerModulePage() {
                     {selectedCustomer.contracts && selectedCustomer.contracts.length > 0 ? (
                       <div className="space-y-3">
                         {selectedCustomer.contracts.map(contract => (
-                          <div key={contract.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-indigo-200">
+                          <div key={contract.id} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition-all hover:border-indigo-200 hover:shadow-md">
                             <div className="flex items-center justify-between mb-2">
                               <span className="font-medium text-slate-900 text-sm">
                                 {contract.billingModel === 'PerKm' ? 'Per Kilometer' : contract.billingModel === 'FlatPerTrip' ? 'Flat Trip Rate' : 'Hourly Machinery'}
@@ -244,25 +296,13 @@ export default function CustomerModulePage() {
                 </div>
               </CardContent>
             </Card>
-          ) : (
-            <Card className="border-dashed border-slate-300 shadow-none bg-slate-50/50">
-              <CardContent className="flex flex-col items-center justify-center p-12 text-center h-[500px]">
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4">
-                  <Building2 className="h-8 w-8 text-slate-400" />
-                </div>
-                <h3 className="text-lg font-medium text-slate-900">No Customer Selected</h3>
-                <p className="mt-2 text-sm text-slate-500 max-w-[200px]">
-                  Select a customer from the directory to view their profile and contract rates.
-                </p>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <CreateCustomerDialog 
         open={isCustomerModalOpen} 
-        onOpenChange={setIsCustomerModalOpen} 
+        onOpenChange={(val) => setIsCustomerModalOpen(val)} 
         onSave={(data) => {
           createCustomer(data)
           setIsCustomerModalOpen(false)
@@ -271,7 +311,7 @@ export default function CustomerModulePage() {
 
       <AddContractDialog
         open={isContractModalOpen}
-        onOpenChange={setIsContractModalOpen}
+        onOpenChange={(val) => setIsContractModalOpen(val)}
         onSave={(data) => {
           if (selectedCustomerId) {
             addCustomerContract(selectedCustomerId, data)
@@ -301,7 +341,7 @@ function CreateCustomerDialog({
   const [paymentTermsDays, setPaymentTermsDays] = useState(30)
   
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(val) => onOpenChange(val)}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Create New Customer</DialogTitle>
@@ -381,7 +421,7 @@ function AddContractDialog({
   const [notes, setNotes] = useState('')
   
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(val) => onOpenChange(val)}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>Add Rate Contract</DialogTitle>

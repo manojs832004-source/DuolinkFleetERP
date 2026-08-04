@@ -23,8 +23,8 @@ function statusColor(status: VehicleLocation['status']) {
 
 function TelemetryDetailPanel({ vehicle, onClose }: { vehicle: VehicleLocation, onClose: () => void }) {
   return (
-    <Card className="absolute right-6 top-6 z-20 w-80 border-none bg-white/95 shadow-2xl ring-1 ring-slate-200/50 backdrop-blur-md">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 pb-4 pt-5">
+    <Card className="absolute right-6 top-6 z-[1000] w-80 border-slate-200/60 bg-white/70 shadow-2xl ring-1 ring-slate-200/50 backdrop-blur-xl transition-all">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100/80 pb-4 pt-5 bg-white/50 backdrop-blur-md">
         <div>
           <CardTitle className="text-base font-semibold text-[#0F172A]">{vehicle.vehicleIdentifier}</CardTitle>
           <div className="mt-1 flex items-center gap-2">
@@ -117,13 +117,38 @@ export default function LiveTrackingPage({ company_id }: LiveTrackingPageProps) 
   }, [vehicles, selectedVehicleId])
 
   return (
-    <main className="flex h-[calc(100vh-2rem)] w-full gap-6 bg-[#F8F8FC] p-6 font-sans text-[#0F172A]">
-      <aside className="flex w-80 flex-col overflow-hidden rounded-xl border-none bg-[#FFFFFF] shadow-sm ring-1 ring-slate-200/50">
-        <div className="border-b border-slate-100 p-5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#6D28D9]">Live Telemetry</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#0F172A]">Active Fleet</h2>
+    <div className="relative h-[calc(100vh-2rem)] w-full overflow-hidden rounded-2xl border border-slate-200/60 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500 bg-slate-50">
+      <MapContainer 
+        center={[18.5204, 73.8567]} 
+        zoom={12} 
+        style={{ height: '100%', width: '100%', zIndex: 0 }}
+      >
+        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {vehicles.map((vehicle) => (
+          <Marker 
+            key={vehicle.id} 
+            position={[vehicle.telemetry.latitude, vehicle.telemetry.longitude]}
+            eventHandlers={{
+              click: () => setSelectedVehicleId(vehicle.id)
+            }}
+          >
+            <Popup>
+              <div>
+                <strong>ID:</strong> {vehicle.vehicleIdentifier}<br />
+                <strong>Speed:</strong> {vehicle.telemetry.speedKmh} km/h
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+      </MapContainer>
+
+      {/* Floating Telemetry Sidebar */}
+      <aside className="absolute bottom-4 left-4 top-4 z-[10] flex w-80 flex-col overflow-hidden rounded-2xl border border-white/40 bg-white/80 shadow-xl backdrop-blur-md transition-all">
+        <div className="border-b border-slate-200/60 p-5 bg-white/40">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Live Telemetry</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Active Fleet</h2>
         </div>
-        <div className="flex-1 overflow-y-auto p-3">
+        <div className="flex-1 overflow-y-auto p-3 scrollbar-thin scrollbar-thumb-slate-200">
           <div className="space-y-2">
             {vehicles.map((vehicle) => {
               const isSelected = vehicle.id === selectedVehicleId
@@ -131,21 +156,23 @@ export default function LiveTrackingPage({ company_id }: LiveTrackingPageProps) 
                 <button
                   key={vehicle.id}
                   onClick={() => setSelectedVehicleId(vehicle.id)}
-                  className={`flex w-full flex-col items-start gap-3 rounded-lg p-3 text-left transition-all ${isSelected ? 'bg-violet-50/80 ring-1 ring-[#8B5CF6]/30' : 'hover:bg-slate-50'}`}
+                  className={`group flex w-full flex-col items-start gap-3 rounded-xl p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-md ${isSelected ? 'bg-violet-50/90 shadow-md shadow-violet-500/10 ring-1 ring-violet-200' : 'bg-white/60'}`}
                 >
                   <div className="flex w-full items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Truck size={16} className={isSelected ? 'text-[#6D28D9]' : 'text-slate-400'} />
-                      <span className="font-semibold text-[#0F172A]">{vehicle.vehicleIdentifier}</span>
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg shadow-inner transition-colors ${isSelected ? 'bg-violet-100 text-violet-600' : 'bg-slate-100 text-slate-500 group-hover:bg-violet-50 group-hover:text-violet-500'}`}>
+                        <Truck size={14} />
+                      </div>
+                      <span className="truncate font-semibold text-slate-900">{vehicle.vehicleIdentifier}</span>
                     </div>
-                    <Badge variant="outline" className={`border-none ${vehicle.tripStatus === 'In Transit' || vehicle.tripStatus === 'On Schedule' ? 'bg-blue-50 text-blue-700' : vehicle.tripStatus === 'Delayed' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                    <Badge variant="outline" className={`border-none shadow-sm ${vehicle.tripStatus === 'In Transit' || vehicle.tripStatus === 'On Schedule' ? 'bg-blue-50 text-blue-700' : vehicle.tripStatus === 'Delayed' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
                       {vehicle.tripStatus}
                     </Badge>
                   </div>
                   
                   <div className="flex w-full items-center justify-between text-xs font-medium">
                     <div className="flex items-center gap-1.5 text-slate-500">
-                      <span className={`h-2 w-2 rounded-full ${statusColor(vehicle.status)}`} />
+                      <span className={`h-2 w-2 rounded-full shadow-sm ${statusColor(vehicle.status)}`} />
                       {vehicle.status}
                     </div>
                     <div className="flex items-center gap-3">
@@ -154,7 +181,7 @@ export default function LiveTrackingPage({ company_id }: LiveTrackingPageProps) 
                         {vehicle.telemetry.speedKmh} km/h
                       </span>
                       <span className="flex items-center gap-1 text-slate-600">
-                        <Key size={12} className={vehicle.ignition === 'On' ? 'text-emerald-500' : 'text-slate-400'} />
+                        <Key size={12} className={vehicle.ignition === 'On' ? 'text-emerald-500 drop-shadow-[0_0_2px_rgba(16,185,129,0.5)]' : 'text-slate-400 drop-shadow-[0_0_2px_rgba(148,163,184,0.5)]'} />
                         {vehicle.ignition}
                       </span>
                     </div>
@@ -166,34 +193,9 @@ export default function LiveTrackingPage({ company_id }: LiveTrackingPageProps) 
         </div>
       </aside>
 
-      <section className="relative flex-1 rounded-xl">
-        <MapContainer 
-          center={[18.5204, 73.8567]} 
-          zoom={12} 
-          style={{ height: '100%', width: '100%', zIndex: 0 }}
-        >
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          {vehicles.map((vehicle) => (
-            <Marker 
-              key={vehicle.id} 
-              position={[vehicle.telemetry.latitude, vehicle.telemetry.longitude]}
-              eventHandlers={{
-                click: () => setSelectedVehicleId(vehicle.id)
-              }}
-            >
-              <Popup>
-                <div>
-                  <strong>ID:</strong> {vehicle.vehicleIdentifier}<br />
-                  <strong>Speed:</strong> {vehicle.telemetry.speedKmh} km/h
-                </div>
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-        {selectedVehicle && (
-          <TelemetryDetailPanel vehicle={selectedVehicle} onClose={() => setSelectedVehicleId(null)} />
-        )}
-      </section>
-    </main>
+      {selectedVehicle && (
+        <TelemetryDetailPanel vehicle={selectedVehicle} onClose={() => setSelectedVehicleId(null)} />
+      )}
+    </div>
   )
 }

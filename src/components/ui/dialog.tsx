@@ -22,7 +22,7 @@ function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.C
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn('fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm', className)}
+      className={cn('fixed inset-0 z-40 bg-indigo-950/40 backdrop-blur-md data-[state=open]:animate-[fadeInUp_0.2s_ease-out]', className)}
       {...props}
     />
   )
@@ -34,13 +34,13 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed right-0 top-0 z-50 h-full w-full max-w-xl border-l border-violet-100 bg-white p-6 shadow-2xl outline-none',
+          'fixed right-0 top-0 z-50 h-full w-full max-w-xl border-l border-violet-100/50 bg-white/95 backdrop-blur-xl p-6 shadow-[−20px_0_60px_-15px_rgba(109,40,217,0.15)] outline-none animate-[slideInRight_0.3s_ease-out]',
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition-all duration-200 hover:bg-violet-50 hover:text-violet-700 hover:rotate-90">
           <X size={18} />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>

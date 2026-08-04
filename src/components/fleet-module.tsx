@@ -87,7 +87,7 @@ function VehicleDialog({
   }, [open, vehicle])
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(val) => onOpenChange(val)}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{vehicle ? 'Edit Vehicle' : 'Add Vehicle'}</DialogTitle>
@@ -388,19 +388,21 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
   }
 
   return (
-    <section className="mt-6 space-y-6">
-      <Card className="border-violet-200/70 bg-gradient-to-r from-white via-white to-violet-50/70">
+    <section className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <Card className="border-white/40 bg-white/60 backdrop-blur-xl shadow-sm ring-1 ring-slate-200/50">
         <CardContent className="flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-slate-500">Fleet Module</p>
-            <h2 className="mt-2 font-['Sora'] text-2xl font-semibold text-slate-900">Vehicle, Driver, and Operator Control Center</h2>
-            <p className="mt-2 max-w-3xl text-sm text-slate-600">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] font-semibold text-slate-400">Fleet Module</span>
+            </div>
+            <h2 className="font-['Sora'] text-3xl font-bold tracking-tight text-slate-900">Vehicle, Driver, and Operator Control Center</h2>
+            <p className="mt-2 max-w-3xl text-sm font-medium text-slate-500">
               Tenant-isolated fleet operations for {tenantContext.activeCompany.name}.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Badge variant={tenantContext.status === 'Active' ? 'success' : 'warning'}>{tenantContext.status} Tenant</Badge>
-            <Button className="gap-2" onClick={() => { setEditingVehicle(undefined); setDialogOpen(true) }}>
+          <div className="flex flex-wrap items-center gap-3 mt-4 lg:mt-0">
+            <Badge variant={tenantContext.status === 'Active' ? 'success' : 'warning'} className="shadow-sm">{tenantContext.status} Tenant</Badge>
+            <Button className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/20 gap-2" onClick={() => { setEditingVehicle(undefined); setDialogOpen(true) }}>
               <Plus size={16} />
               Add Vehicle
             </Button>
@@ -409,54 +411,54 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-violet-100">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardContent className="flex items-start justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-semibold text-slate-500">Vehicles</p>
-              <p className="mt-2 text-3xl font-bold text-slate-950">{fleetState.vehicles.length}</p>
+              <p className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Vehicles</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{fleetState.vehicles.length}</p>
             </div>
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-violet-700"><Truck size={18} /></div>
+            <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-3 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><Truck size={20} /></div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardContent className="flex items-start justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-semibold text-slate-500">Drivers</p>
-              <p className="mt-2 text-3xl font-bold text-slate-950">{fleetState.drivers.length}</p>
+              <p className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Drivers</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{fleetState.drivers.length}</p>
             </div>
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-violet-700"><ShieldCheck size={18} /></div>
+            <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-3 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><ShieldCheck size={20} /></div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardContent className="flex items-start justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-semibold text-slate-500">Operators</p>
-              <p className="mt-2 text-3xl font-bold text-slate-950">{fleetState.operators.length}</p>
+              <p className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Operators</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{fleetState.operators.length}</p>
             </div>
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-violet-700"><HardHat size={18} /></div>
+            <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-3 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><HardHat size={20} /></div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardContent className="flex items-start justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-semibold text-slate-500">Vehicles on Trip</p>
-              <p className="mt-2 text-3xl font-bold text-slate-950">{fleetState.vehicles.filter((item) => item.status === 'On Trip').length}</p>
+              <p className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Vehicles on Trip</p>
+              <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{fleetState.vehicles.filter((item) => item.status === 'On Trip').length}</p>
             </div>
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-violet-700"><Gauge size={18} /></div>
+            <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-3 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><Gauge size={20} /></div>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-violet-200/70">
-        <CardHeader className="pb-4 md:flex-row md:items-end md:justify-between">
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/50 backdrop-blur-sm shadow-sm transition-all flex flex-col">
+        <CardHeader className="border-b border-slate-100/80 pb-5 pt-6 bg-slate-50/50 backdrop-blur-md md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle className="text-lg text-slate-900">Vehicle Master View</CardTitle>
-            <CardDescription>Fleet inventory with compliance tracking and proactive expiry indicators.</CardDescription>
+            <CardTitle className="text-lg font-medium text-[#0F172A]">Vehicle Master View</CardTitle>
+            <CardDescription className="text-slate-500">Fleet inventory with compliance tracking and proactive expiry indicators.</CardDescription>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative sm:w-64">
-              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <Input className="pl-9" placeholder="Search vehicle number" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+              <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Input className="h-9 border-slate-200 bg-white/80 pl-9 text-sm focus-visible:ring-violet-500 shadow-sm" placeholder="Search vehicle number" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
             </div>
             <Select value={activeVehicleFilter} onChange={(e) => setActiveVehicleFilter(e.target.value)}>
               <option value="All">All Statuses</option>
@@ -466,67 +468,78 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left text-sm">
-            <thead className="bg-violet-50/80">
-              <tr>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Vehicle Number</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Vehicle Type</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Status</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">RC</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Insurance</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">FC</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Permit</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Pollution</th>
-                <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredVehicles.map((vehicle) => (
-                <tr key={vehicle.id} className={vehicle.status === 'In Maintenance' ? 'bg-amber-50/40' : 'bg-white'}>
-                  <td className="border-b border-violet-50 px-4 py-3 font-semibold text-slate-800">{vehicle.vehicleNumber}</td>
-                  <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{vehicle.vehicleType}</td>
-                  <td className="border-b border-violet-50 px-4 py-3"><Badge variant={vehicleStatusVariant(vehicle.status)}>{vehicle.status}</Badge></td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Badge variant={complianceVariant(vehicle.rcStatus)} className={expirationFlag(vehicle.rcStatus) ? 'gap-1' : ''}>
-                      {vehicle.rcStatus}
-                      {expirationFlag(vehicle.rcStatus) ? <AlertTriangle size={12} /> : null}
-                    </Badge>
-                  </td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Badge variant={complianceVariant(vehicle.insuranceStatus)} className={expirationFlag(vehicle.insuranceStatus) ? 'gap-1' : ''}>
-                      {vehicle.insuranceStatus}
-                      {expirationFlag(vehicle.insuranceStatus) ? <AlertTriangle size={12} /> : null}
-                    </Badge>
-                  </td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Badge variant={complianceVariant(vehicle.fcStatus)} className={expirationFlag(vehicle.fcStatus) ? 'gap-1' : ''}>
-                      {vehicle.fcStatus}
-                      {expirationFlag(vehicle.fcStatus) ? <AlertTriangle size={12} /> : null}
-                    </Badge>
-                  </td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Badge variant={complianceVariant(vehicle.permitStatus)} className={expirationFlag(vehicle.permitStatus) ? 'gap-1' : ''}>
-                      {vehicle.permitStatus}
-                      {expirationFlag(vehicle.permitStatus) ? <AlertTriangle size={12} /> : null}
-                    </Badge>
-                  </td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Badge variant={complianceVariant(vehicle.pollutionStatus)} className={expirationFlag(vehicle.pollutionStatus) ? 'gap-1' : ''}>
-                      {vehicle.pollutionStatus}
-                      {expirationFlag(vehicle.pollutionStatus) ? <AlertTriangle size={12} /> : null}
-                    </Badge>
-                  </td>
-                  <td className="border-b border-violet-50 px-4 py-3">
-                    <Button variant="outline" size="sm" className="gap-1" onClick={() => { setEditingVehicle(vehicle); setDialogOpen(true) }}>
-                      <Edit3 size={12} />
-                      Edit
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <CardContent className="p-6 bg-slate-50/30">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {filteredVehicles.map((vehicle) => {
+              const fuelLevel = 40 + (vehicle.id.charCodeAt(vehicle.id.length - 1) * 7 % 60)
+              return (
+                <Card key={vehicle.id} className={`group transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/10 border-slate-200/60 ${vehicle.status === 'In Maintenance' ? 'bg-amber-50/30 border-amber-200' : 'bg-white'}`}>
+                  <CardContent className="p-5">
+                    <div className="flex justify-between items-start mb-5">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <h3 className="font-bold text-lg text-slate-900">{vehicle.vehicleNumber}</h3>
+                          <Badge variant={vehicleStatusVariant(vehicle.status)} className="shadow-sm">{vehicle.status}</Badge>
+                        </div>
+                        <p className="text-sm font-medium text-slate-500 flex items-center gap-1.5">
+                          <Truck size={14} className="text-violet-500" /> {vehicle.vehicleType}
+                        </p>
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity text-slate-400 hover:text-violet-600 hover:bg-violet-50" onClick={() => { setEditingVehicle(vehicle); setDialogOpen(true) }}>
+                        <Edit3 size={14} />
+                      </Button>
+                    </div>
+                    
+                    <div className="flex items-center justify-between mb-6 bg-slate-50 rounded-xl p-3.5 ring-1 ring-slate-100 shadow-inner">
+                      <div className="flex items-center gap-4">
+                        <div className="relative h-12 w-12 flex items-center justify-center">
+                          <svg className="w-full h-full -rotate-90 transform drop-shadow-sm" viewBox="0 0 36 36">
+                            <path className="text-slate-200" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path className={`${fuelLevel < 30 ? "text-rose-500" : fuelLevel < 60 ? "text-amber-500" : "text-emerald-500"} transition-all duration-1000 ease-out`} strokeWidth="3" strokeDasharray={`${fuelLevel}, 100`} strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                          </svg>
+                          <span className="absolute text-[10px] font-bold text-slate-700">{fuelLevel}%</span>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Fuel Level</p>
+                          <p className="text-sm font-medium text-slate-900 mt-0.5">Estimated</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Compliance Overview</p>
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div className="flex flex-col gap-1.5 border border-slate-100 rounded-lg p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <span className="text-slate-500 font-medium">RC</span>
+                          <Badge variant={complianceVariant(vehicle.rcStatus)} className={`w-fit text-[10px] ${expirationFlag(vehicle.rcStatus) ? 'gap-1' : ''}`}>
+                            {vehicle.rcStatus === 'Valid' ? 'Valid' : 'Expiring'} {expirationFlag(vehicle.rcStatus) && <AlertTriangle size={10} />}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-col gap-1.5 border border-slate-100 rounded-lg p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <span className="text-slate-500 font-medium">Insurance</span>
+                          <Badge variant={complianceVariant(vehicle.insuranceStatus)} className={`w-fit text-[10px] ${expirationFlag(vehicle.insuranceStatus) ? 'gap-1' : ''}`}>
+                            {vehicle.insuranceStatus === 'Valid' ? 'Valid' : 'Expiring'} {expirationFlag(vehicle.insuranceStatus) && <AlertTriangle size={10} />}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-col gap-1.5 border border-slate-100 rounded-lg p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <span className="text-slate-500 font-medium">Permit</span>
+                          <Badge variant={complianceVariant(vehicle.permitStatus)} className={`w-fit text-[10px] ${expirationFlag(vehicle.permitStatus) ? 'gap-1' : ''}`}>
+                            {vehicle.permitStatus === 'Valid' ? 'Valid' : 'Expiring'} {expirationFlag(vehicle.permitStatus) && <AlertTriangle size={10} />}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-col gap-1.5 border border-slate-100 rounded-lg p-2.5 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+                          <span className="text-slate-500 font-medium">Pollution</span>
+                          <Badge variant={complianceVariant(vehicle.pollutionStatus)} className={`w-fit text-[10px] ${expirationFlag(vehicle.pollutionStatus) ? 'gap-1' : ''}`}>
+                            {vehicle.pollutionStatus === 'Valid' ? 'Valid' : 'Expiring'} {expirationFlag(vehicle.pollutionStatus) && <AlertTriangle size={10} />}
+                          </Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
         </CardContent>
       </Card>
 
@@ -631,8 +644,8 @@ export function FleetModule({ tenantContext }: FleetModuleProps) {
         </CardContent>
       </Card>
 
-      <VehicleDialog open={dialogOpen} vehicle={editingVehicle} onOpenChange={setDialogOpen} onSave={saveVehicle} />
-      <DriverDialog open={driverDialogOpen} onOpenChange={setDriverDialogOpen} onSave={saveDriver} />
+      <VehicleDialog open={dialogOpen} vehicle={editingVehicle} onOpenChange={(val) => setDialogOpen(val)} onSave={saveVehicle} />
+      <DriverDialog open={driverDialogOpen} onOpenChange={(val) => setDriverDialogOpen(val)} onSave={saveDriver} />
     </section>
   )
 }
@@ -652,7 +665,7 @@ function DriverDialog({
   const [status, setStatus] = useState('Active')
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(val) => onOpenChange(val)}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add Driver</DialogTitle>

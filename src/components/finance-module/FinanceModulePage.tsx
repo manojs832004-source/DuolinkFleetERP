@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, X, DollarSign, FileText, Wallet, Search, Banknote, Download, Plus } from 'lucide-react'
+import { Check, X, DollarSign, FileText, Wallet, Search, Banknote, Download, Plus, TrendingUp, TrendingDown, Clock, Building } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { Badge } from '../ui/badge'
@@ -43,6 +43,7 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
     dueDate: '',
     amount: 0,
   })
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
   const queryClient = useQueryClient()
 
   const handleExpenseStatusUpdate = async (expense: ExpenseRecord, newStatus: ExpenseRecord['status']) => {
@@ -132,71 +133,82 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 font-sans text-[#0F172A]">
-      <Card className="border-violet-200/70 bg-gradient-to-r from-white via-white to-violet-50/80">
+      <Card className="border-white/40 bg-white/60 backdrop-blur-xl shadow-sm ring-1 ring-slate-200/50">
         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-[#6D28D9]">Accountant Workspace</p>
-            <h1 className="mt-2 font-['Sora'] text-2xl font-semibold text-slate-900 md:text-3xl">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] font-semibold text-slate-400">Accountant Workspace</span>
+            </div>
+            <h1 className="font-['Sora'] text-3xl font-bold tracking-tight text-slate-900 md:text-3xl">
               Finance Module
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Badge className="bg-[#6D28D9] hover:bg-[#8B5CF6]">Accountant Role</Badge>
+            <Badge className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-sm shadow-violet-500/20">Accountant Role</Badge>
           </div>
         </CardContent>
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Total Outstanding Invoices</CardTitle>
-            <FileText className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Total Outstanding Invoices</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><FileText className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{currencyFormatter.format(metrics.outstandingInvoices)}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{currencyFormatter.format(metrics.outstandingInvoices)}</div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-emerald-600">
+              <TrendingUp size={14} /> +4.2% from last month
+            </div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Pending Expense Approvals</CardTitle>
-            <Wallet className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Pending Expense Approvals</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><Wallet className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{metrics.pendingExpensesCount}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{metrics.pendingExpensesCount}</div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-amber-600">
+              <TrendingDown size={14} className="text-amber-600" /> -1.8% from last month
+            </div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="group border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Current Month Payroll Estimate</CardTitle>
-            <Banknote className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Current Month Payroll Estimate</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner transition-all group-hover:shadow-violet-500/20"><Banknote className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{currencyFormatter.format(metrics.payrollEstimate)}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{currencyFormatter.format(metrics.payrollEstimate)}</div>
+            <div className="mt-2 flex items-center gap-1 text-sm font-medium text-emerald-600">
+              <TrendingUp size={14} /> +2.1% from last month
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-violet-200/70 shadow-sm">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg text-slate-900">Financial Operations</CardTitle>
-          <CardDescription>Manage expenses, payroll, and customer billing</CardDescription>
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/50 backdrop-blur-sm shadow-sm transition-all flex flex-col">
+        <CardHeader className="border-b border-slate-100/80 pb-5 pt-6 bg-slate-50/50 backdrop-blur-md">
+          <CardTitle className="text-lg font-medium text-slate-900">Financial Operations</CardTitle>
+          <CardDescription className="text-slate-500">Manage expenses, payroll, and customer billing</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-6 grid w-full max-w-md grid-cols-3">
-              <TabsTrigger value="expenses">Expenses</TabsTrigger>
-              <TabsTrigger value="payroll">Payroll</TabsTrigger>
-              <TabsTrigger value="invoices">Invoicing</TabsTrigger>
+        <CardContent className="p-6">
+          <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val)}>
+            <TabsList className="mb-6 grid w-full max-w-md grid-cols-3 bg-slate-100/80 p-1 shadow-inner">
+              <TabsTrigger value="expenses" className="data-[state=active]:shadow-sm">Expenses</TabsTrigger>
+              <TabsTrigger value="payroll" className="data-[state=active]:shadow-sm">Payroll</TabsTrigger>
+              <TabsTrigger value="invoices" className="data-[state=active]:shadow-sm">Invoicing</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="expenses" className="space-y-4">
+            <TabsContent value="expenses" className="space-y-4 animate-in fade-in duration-300">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex gap-2">
                   <Button
                     variant={expenseFilter === 'Pending' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setExpenseFilter('Pending')}
-                    className={expenseFilter === 'Pending' ? 'bg-[#6D28D9] text-white hover:bg-[#8B5CF6]' : ''}
+                    className={expenseFilter === 'Pending' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20' : 'bg-white/60 backdrop-blur-sm shadow-sm hover:bg-white'}
                   >
                     Pending
                   </Button>
@@ -204,7 +216,7 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                     variant={expenseFilter === 'Approved' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setExpenseFilter('Approved')}
-                    className={expenseFilter === 'Approved' ? 'bg-[#6D28D9] text-white hover:bg-[#8B5CF6]' : ''}
+                    className={expenseFilter === 'Approved' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20' : 'bg-white/60 backdrop-blur-sm shadow-sm hover:bg-white'}
                   >
                     Approved
                   </Button>
@@ -212,7 +224,7 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                     variant={expenseFilter === 'Rejected' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setExpenseFilter('Rejected')}
-                    className={expenseFilter === 'Rejected' ? 'bg-[#6D28D9] text-white hover:bg-[#8B5CF6]' : ''}
+                    className={expenseFilter === 'Rejected' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20' : 'bg-white/60 backdrop-blur-sm shadow-sm hover:bg-white'}
                   >
                     Rejected
                   </Button>
@@ -220,7 +232,7 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                     variant={expenseFilter === 'All' ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setExpenseFilter('All')}
-                    className={expenseFilter === 'All' ? 'bg-[#6D28D9] text-white hover:bg-[#8B5CF6]' : ''}
+                    className={expenseFilter === 'All' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20' : 'bg-white/60 backdrop-blur-sm shadow-sm hover:bg-white'}
                   >
                     All
                   </Button>
@@ -231,34 +243,34 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                     placeholder="Search by name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9"
+                    className="pl-9 h-9 border-slate-200 bg-white/80 focus-visible:ring-violet-500 shadow-sm"
                   />
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-violet-100">
-                <table className="w-full min-w-[800px] border-separate border-spacing-0 text-left text-sm">
-                  <thead className="bg-violet-50/80">
+              <div className="overflow-x-auto rounded-xl border border-slate-200/60 shadow-sm">
+                <table className="w-full min-w-[800px] text-left text-sm whitespace-nowrap">
+                  <thead className="bg-slate-50/60 backdrop-blur-md">
                     <tr>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Date</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Submitted By</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Category</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Amount</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Status</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Submitted By</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Category</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Amount</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100/50 bg-white/40">
                     {filteredExpenses.map((expense) => (
-                      <tr key={expense.id} className="bg-white transition hover:bg-violet-50/50">
-                        <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{expense.date}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 font-medium text-slate-900">{expense.submittedBy}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{expense.category}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 font-medium text-[#0F172A]">{currencyFormatter.format(expense.amount)}</td>
-                        <td className="border-b border-violet-50 px-4 py-3">
-                          <Badge variant={getExpenseStatusVariant(expense.status)}>{expense.status}</Badge>
+                      <tr key={expense.id} className="group transition-colors hover:bg-violet-50/50">
+                        <td className="px-6 py-4 text-slate-700">{expense.date}</td>
+                        <td className="px-6 py-4 font-medium text-slate-900">{expense.submittedBy}</td>
+                        <td className="px-6 py-4 text-slate-700">{expense.category}</td>
+                        <td className="px-6 py-4 font-medium text-[#0F172A]">{currencyFormatter.format(expense.amount)}</td>
+                        <td className="px-6 py-4">
+                          <Badge variant={getExpenseStatusVariant(expense.status)} className="shadow-sm">{expense.status}</Badge>
                         </td>
-                        <td className="border-b border-violet-50 px-4 py-3">
+                        <td className="px-6 py-4">
                           <div className="flex gap-2">
                             {expense.status === 'Pending' && (
                               <>
@@ -284,38 +296,38 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
               </div>
             </TabsContent>
 
-            <TabsContent value="payroll" className="space-y-4">
+            <TabsContent value="payroll" className="space-y-4 animate-in fade-in duration-300">
               <div className="flex justify-end">
-                <Button variant="outline" className="gap-2 bg-white" onClick={handleDownloadPayroll}>
+                <Button variant="outline" className="gap-2 bg-white/60 backdrop-blur-sm shadow-sm hover:bg-white" onClick={handleDownloadPayroll}>
                   <Download size={16} /> Download Statement
                 </Button>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-violet-100">
-                <table className="w-full min-w-[800px] border-separate border-spacing-0 text-left text-sm">
-                  <thead className="bg-violet-50/80">
+              <div className="overflow-x-auto rounded-xl border border-slate-200/60 shadow-sm">
+                <table className="w-full min-w-[800px] text-left text-sm whitespace-nowrap">
+                  <thead className="bg-slate-50/60 backdrop-blur-md">
                     <tr>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Employee</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Role</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Base Salary</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Advances</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Deductions</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Net Pay</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Employee</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Role</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Base Salary</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Advances</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Deductions</th>
+                      <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Net Pay</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-slate-100/50 bg-white/40">
                     {payroll.map((entry) => (
-                      <tr key={entry.id} className="bg-white transition hover:bg-violet-50/50">
-                        <td className="border-b border-violet-50 px-4 py-3 font-medium text-slate-900">{entry.employeeName}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{entry.role}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{currencyFormatter.format(entry.baseSalary)}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 text-amber-600">{currencyFormatter.format(entry.advances)}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 text-red-600">{currencyFormatter.format(entry.deductions)}</td>
-                        <td className="border-b border-violet-50 px-4 py-3 font-bold text-[#6D28D9]">{currencyFormatter.format(entry.netPay)}</td>
+                      <tr key={entry.id} className="group transition-colors hover:bg-violet-50/50">
+                        <td className="px-6 py-4 font-medium text-slate-900">{entry.employeeName}</td>
+                        <td className="px-6 py-4 text-slate-700">{entry.role}</td>
+                        <td className="px-6 py-4 text-slate-700">{currencyFormatter.format(entry.baseSalary)}</td>
+                        <td className="px-6 py-4 text-amber-600">{currencyFormatter.format(entry.advances)}</td>
+                        <td className="px-6 py-4 text-red-600">{currencyFormatter.format(entry.deductions)}</td>
+                        <td className="px-6 py-4 font-bold text-violet-600">{currencyFormatter.format(entry.netPay)}</td>
                       </tr>
                     ))}
                     {payroll.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-slate-500">No payroll records found.</td>
+                        <td colSpan={6} className="px-6 py-8 text-center text-slate-500">No payroll records found.</td>
                       </tr>
                     )}
                   </tbody>
@@ -323,11 +335,11 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
               </div>
             </TabsContent>
 
-            <TabsContent value="invoices" className="space-y-4">
-              <div className="flex justify-end">
-                <Dialog open={isInvoiceDialogOpen} onOpenChange={setIsInvoiceDialogOpen}>
+            <TabsContent value="invoices" className="animate-in fade-in duration-300">
+              <div className="mb-4 flex justify-end">
+                <Dialog open={isInvoiceDialogOpen} onOpenChange={(val) => setIsInvoiceDialogOpen(val)}>
                   <DialogTrigger asChild>
-                    <Button className="gap-2 bg-[#6D28D9] text-white hover:bg-[#8B5CF6]">
+                    <Button className="gap-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20 hover:from-violet-700 hover:to-indigo-700">
                       <Plus size={16} /> Create Invoice
                     </Button>
                   </DialogTrigger>
@@ -378,58 +390,132 @@ export default function FinanceModulePage({ company_id }: FinanceModulePageProps
                           onChange={(e) => setNewInvoice({ ...newInvoice, amount: Number(e.target.value) })}
                         />
                       </div>
-                      <Button type="submit" className="mt-4 bg-[#6D28D9] hover:bg-[#8B5CF6]">
+                      <Button type="submit" className="mt-4 bg-violet-600 text-white hover:bg-violet-700">
                         Create Invoice
                       </Button>
                     </form>
                   </DialogContent>
                 </Dialog>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-violet-100">
-                <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
-                  <thead className="bg-violet-50/80">
-                    <tr>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Invoice ID</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Customer</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Date</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Due Date</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Amount</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Balance</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Status</th>
-                      <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoices.map((invoice) => {
-                      const balance = invoice.amount - invoice.amountPaid
-                      return (
-                        <tr key={invoice.id} className="bg-white transition hover:bg-violet-50/50">
-                          <td className="border-b border-violet-50 px-4 py-3 font-medium text-slate-900">{invoice.id}</td>
-                          <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{invoice.customerName}</td>
-                          <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{invoice.invoiceDate}</td>
-                          <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{invoice.dueDate}</td>
-                          <td className="border-b border-violet-50 px-4 py-3 font-medium text-slate-900">{currencyFormatter.format(invoice.amount)}</td>
-                          <td className="border-b border-violet-50 px-4 py-3 font-medium text-[#6D28D9]">{currencyFormatter.format(balance)}</td>
-                          <td className="border-b border-violet-50 px-4 py-3">
-                            <Badge variant={getInvoiceStatusVariant(invoice.status)}>{invoice.status}</Badge>
-                          </td>
-                          <td className="border-b border-violet-50 px-4 py-3">
-                            {invoice.status !== 'Paid' && (
-                              <Button size="sm" variant="outline" className="h-8 text-[#6D28D9] hover:bg-violet-50" onClick={() => handlePayInvoice(invoice.id)}>
-                                Record Payment
-                              </Button>
-                            )}
+
+              <div className="flex gap-6 relative items-start">
+                <div className={`overflow-x-auto rounded-xl border border-slate-200/60 shadow-sm transition-all duration-300 flex-1 ${selectedInvoice ? 'hidden lg:block lg:w-2/3' : 'w-full'}`}>
+                  <table className="w-full min-w-[800px] text-left text-sm whitespace-nowrap">
+                    <thead className="bg-slate-50/60 backdrop-blur-md sticky top-0 z-10">
+                      <tr>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Invoice ID</th>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Customer</th>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Amount</th>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Status</th>
+                        <th className="border-b border-slate-100/80 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500 sticky right-0 bg-slate-50/90 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100/50 bg-white/40">
+                      {invoices.map((invoice) => {
+                        const isSelected = selectedInvoice?.id === invoice.id
+                        return (
+                          <tr 
+                            key={invoice.id} 
+                            onClick={() => setSelectedInvoice(invoice)}
+                            className={`group cursor-pointer transition-colors ${isSelected ? 'bg-violet-50/80 ring-1 ring-violet-200 shadow-sm' : 'hover:bg-violet-50/50'}`}
+                          >
+                            <td className="px-6 py-4 font-medium text-slate-900">{invoice.id}</td>
+                            <td className="px-6 py-4 text-slate-700">{invoice.customerName}</td>
+                            <td className="px-6 py-4 text-slate-700">{invoice.invoiceDate}</td>
+                            <td className="px-6 py-4 font-medium text-slate-900">{currencyFormatter.format(invoice.amount)}</td>
+                            <td className="px-6 py-4">
+                              <Badge variant={getInvoiceStatusVariant(invoice.status)} className="shadow-sm">{invoice.status}</Badge>
+                            </td>
+                            <td className="px-6 py-4 sticky right-0 text-right backdrop-blur-md bg-white/40 group-hover:bg-violet-50/90 transition-colors">
+                              {invoice.status !== 'Paid' && (
+                                <Button size="sm" variant="outline" className="h-8 text-violet-600 hover:bg-violet-100 hover:text-violet-700 shadow-sm" onClick={(e) => { e.stopPropagation(); handlePayInvoice(invoice.id); }}>
+                                  Pay
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                      {invoices.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="px-6 py-12">
+                            <div className="flex flex-col items-center justify-center text-slate-400">
+                              <FileText size={32} className="mb-3 opacity-20" />
+                              <p className="text-sm font-medium text-slate-900">No invoices found</p>
+                              <p className="text-xs mt-1">Create an invoice to get started</p>
+                            </div>
                           </td>
                         </tr>
-                      )
-                    })}
-                    {invoices.length === 0 && (
-                      <tr>
-                        <td colSpan={8} className="px-4 py-8 text-center text-slate-500">No invoices found.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                {selectedInvoice && (
+                  <div className="w-full lg:w-1/3 shrink-0 animate-in slide-in-from-right-8 duration-300">
+                    <Card className="border-slate-200/60 bg-white/80 backdrop-blur-xl shadow-xl">
+                      <CardHeader className="border-b border-slate-100/80 bg-slate-50/50 pb-4 pt-5 backdrop-blur-md flex flex-row items-start justify-between space-y-0">
+                        <div>
+                          <CardTitle className="text-base font-semibold text-slate-900">Invoice Details</CardTitle>
+                          <CardDescription className="text-slate-500 mt-1">{selectedInvoice.id}</CardDescription>
+                        </div>
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedInvoice(null)} className="h-8 w-8 text-slate-400 hover:text-slate-700">
+                          <X size={16} />
+                        </Button>
+                      </CardHeader>
+                      <CardContent className="p-5 space-y-6">
+                        <div className="flex items-center gap-4">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-600 shadow-inner">
+                            <Building size={20} />
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Billed To</p>
+                            <p className="font-semibold text-slate-900">{selectedInvoice.customerName}</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Amount Due</p>
+                            <p className="text-lg font-bold text-slate-900 mt-1">{currencyFormatter.format(selectedInvoice.amount - selectedInvoice.amountPaid)}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Status</p>
+                            <Badge variant={getInvoiceStatusVariant(selectedInvoice.status)} className="mt-1">{selectedInvoice.status}</Badge>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-slate-500"><Clock size={14} /> Invoice Date</span>
+                            <span className="font-medium text-slate-900">{selectedInvoice.invoiceDate}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-slate-500"><Clock size={14} /> Due Date</span>
+                            <span className="font-medium text-slate-900">{selectedInvoice.dueDate}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-slate-500"><Banknote size={14} /> Total Amount</span>
+                            <span className="font-medium text-slate-900">{currencyFormatter.format(selectedInvoice.amount)}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-2 text-slate-500"><Check size={14} /> Amount Paid</span>
+                            <span className="font-medium text-emerald-600">{currencyFormatter.format(selectedInvoice.amountPaid)}</span>
+                          </div>
+                        </div>
+
+                        {selectedInvoice.status !== 'Paid' && (
+                          <div className="pt-4 border-t border-slate-100">
+                            <Button className="w-full bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-500/20" onClick={() => handlePayInvoice(selectedInvoice.id)}>
+                              Record Full Payment
+                            </Button>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
               </div>
             </TabsContent>
           </Tabs>

@@ -143,63 +143,97 @@ export default function MaintenanceModulePage({ company_id }: MaintenanceModuleP
   }
 
   const renderTable = (data: MaintenanceRecord[]) => (
-    <div className="overflow-x-auto rounded-xl border border-violet-100">
-      <table className="w-full min-w-[800px] border-separate border-spacing-0 text-left text-sm">
-        <thead className="bg-violet-50/80">
-          <tr>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Asset ID</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Event Type</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Vendor</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Date</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Total Cost</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Status</th>
-            <th className="border-b border-violet-100 px-4 py-3 font-semibold text-slate-600">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((record) => (
-            <tr key={record.id} className="bg-white transition hover:bg-violet-50/50">
-              <td className="border-b border-violet-50 px-4 py-3 font-medium text-slate-900">{record.assetId}</td>
-              <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{record.eventType}</td>
-              <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{getVendorName(record.vendorId)}</td>
-              <td className="border-b border-violet-50 px-4 py-3 text-slate-700">{record.date}</td>
-              <td className="border-b border-violet-50 px-4 py-3 font-medium text-[#0F172A]">{currencyFormatter.format(record.totalCost)}</td>
-              <td className="border-b border-violet-50 px-4 py-3">
-                <Badge variant={getStatusVariant(record.status)}>{record.status}</Badge>
-              </td>
-              <td className="border-b border-violet-50 px-4 py-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 p-1">
+      {data.map((record) => {
+        const completionPct = record.status === 'Completed' ? 100 : record.status === 'In Progress' ? 65 : 20;
+        return (
+          <Card key={record.id} className="group overflow-hidden border-slate-200/60 bg-white/70 backdrop-blur-sm shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/10">
+            <CardHeader className="border-b border-slate-100/80 bg-slate-50/50 pb-4 pt-5 backdrop-blur-md">
+              <div className="flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <CardTitle className="text-lg font-bold text-slate-900">{record.assetId}</CardTitle>
+                    <Badge variant={getStatusVariant(record.status)} className="shadow-sm">{record.status}</Badge>
+                  </div>
+                  <CardDescription className="text-slate-500 flex items-center gap-1.5">
+                    <Settings size={14} className="text-violet-500" /> {record.eventType}
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-6 bg-slate-50 rounded-xl p-3.5 ring-1 ring-slate-100 shadow-inner">
+                <div className="flex items-center gap-4">
+                  <div className="relative h-12 w-12 flex items-center justify-center">
+                    <svg className="w-full h-full -rotate-90 transform drop-shadow-sm" viewBox="0 0 36 36">
+                      <path className="text-slate-200" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                      <path className={`${completionPct === 100 ? "text-emerald-500" : completionPct > 50 ? "text-amber-500" : "text-slate-400"} transition-all duration-1000 ease-out`} strokeWidth="3" strokeDasharray={`${completionPct}, 100`} strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span className="absolute text-[10px] font-bold text-slate-700">{completionPct}%</span>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Completion</p>
+                    <p className="text-sm font-medium text-slate-900 mt-0.5">Task Progress</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 mb-1 flex items-center gap-1.5"><Calendar size={12} /> Scheduled</p>
+                    <p className="font-semibold text-slate-900">{record.date}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 mb-1 flex items-center gap-1.5"><DollarSign size={12} /> Total Cost</p>
+                    <p className="font-semibold text-slate-900">{currencyFormatter.format(record.totalCost)}</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 mb-1 flex items-center gap-1.5"><Wrench size={12} /> Vendor</p>
+                  <p className="font-medium text-slate-700">{getVendorName(record.vendorId)}</p>
+                </div>
+              </div>
+
+              <div className="pt-5 mt-5 border-t border-slate-100 flex justify-end">
                 {record.status !== 'Completed' ? (
-                  <Button size="sm" variant="outline" className="h-8 gap-1 text-[#6D28D9] hover:bg-violet-50" onClick={() => handleComplete(record.id)}>
-                    <CheckCircle size={14} /> Complete
+                  <Button size="sm" className="w-full gap-2 bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-500/20" onClick={() => handleComplete(record.id)}>
+                    <CheckCircle size={16} /> Mark Completed
                   </Button>
                 ) : (
-                  <span className="text-xs text-slate-400">Done</span>
+                  <Button size="sm" variant="outline" className="w-full gap-2 text-emerald-600 bg-emerald-50 border-emerald-200 pointer-events-none">
+                    <CheckCircle size={16} /> Task Completed
+                  </Button>
                 )}
-              </td>
-            </tr>
-          ))}
-          {data.length === 0 && (
-            <tr>
-              <td colSpan={7} className="px-4 py-8 text-center text-slate-500">No maintenance records found.</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+              </div>
+            </CardContent>
+          </Card>
+        )
+      })}
+      {data.length === 0 && (
+        <div className="col-span-full py-12 flex flex-col items-center justify-center text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+          <Wrench size={40} className="mb-4 opacity-20" />
+          <p className="text-sm font-medium text-slate-900">No maintenance records found</p>
+          <p className="text-xs mt-1">Schedule a new service task to get started.</p>
+        </div>
+      )}
     </div>
   )
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 font-sans text-[#0F172A]">
-      <Card className="border-violet-200/70 bg-gradient-to-r from-white via-white to-violet-50/80">
+      <Card className="border-white/40 bg-white/60 backdrop-blur-xl shadow-sm ring-1 ring-slate-200/50">
         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-['Sora'] text-xs uppercase tracking-[0.24em] text-[#6D28D9]">Service Operations</p>
-            <h1 className="mt-2 font-['Sora'] text-2xl font-semibold text-slate-900 md:text-3xl">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="font-['Sora'] text-xs uppercase tracking-[0.24em] font-semibold text-slate-400">Service Operations</span>
+            </div>
+            <h1 className="font-['Sora'] text-3xl font-bold tracking-tight text-slate-900 md:text-3xl">
               Maintenance Module
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button className="bg-[#6D28D9] hover:bg-[#8B5CF6] gap-2" onClick={() => setIsModalOpen(true)}>
+            <Button className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/20 gap-2" onClick={() => setIsModalOpen(true)}>
               <Plus size={16} /> Log Maintenance
             </Button>
           </div>
@@ -207,46 +241,46 @@ export default function MaintenanceModulePage({ company_id }: MaintenanceModuleP
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Vehicles in Maintenance</CardTitle>
-            <Wrench className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Vehicles in Maintenance</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><Wrench className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{dashboardMetrics.inMaintenance}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{dashboardMetrics.inMaintenance}</div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Scheduled (Next 7 Days)</CardTitle>
-            <Calendar className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Scheduled (Next 7 Days)</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><Calendar className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{dashboardMetrics.scheduled}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{dashboardMetrics.scheduled}</div>
           </CardContent>
         </Card>
-        <Card className="border-violet-100 shadow-sm">
+        <Card className="border-slate-200/60 bg-white/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-500/10 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-500">Total Spend (MTD)</CardTitle>
-            <DollarSign className="h-4 w-4 text-[#8B5CF6]" />
+            <CardTitle className="text-sm font-semibold tracking-wide text-slate-500 transition-colors group-hover:text-slate-700">Total Spend (MTD)</CardTitle>
+            <div className="rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-indigo-50 p-2.5 text-violet-600 shadow-inner group-hover:shadow-violet-500/20 transition-all"><DollarSign className="h-4 w-4" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-slate-900">{currencyFormatter.format(dashboardMetrics.totalSpend)}</div>
+            <div className="text-3xl font-bold tracking-tight text-slate-900">{currencyFormatter.format(dashboardMetrics.totalSpend)}</div>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-violet-200/70 shadow-sm">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg text-slate-900">Service & Repair Ledger</CardTitle>
-          <CardDescription>Track events for standard fleets and heavy machinery</CardDescription>
+      <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white/50 backdrop-blur-sm shadow-sm transition-all flex flex-col">
+        <CardHeader className="border-b border-slate-100/80 pb-5 pt-6 bg-slate-50/50 backdrop-blur-md">
+          <CardTitle className="text-lg font-medium text-slate-900">Service & Repair Ledger</CardTitle>
+          <CardDescription className="text-slate-500">Track events for standard fleets and heavy machinery</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <CardContent className="p-6">
+          <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val)}>
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <TabsList className="grid w-full max-w-sm grid-cols-2">
-                <TabsTrigger value="standard">Standard Fleet</TabsTrigger>
-                <TabsTrigger value="heavy">Heavy Machinery</TabsTrigger>
+              <TabsList className="grid w-full max-w-sm grid-cols-2 bg-slate-100/80 p-1 shadow-inner">
+                <TabsTrigger value="standard" className="data-[state=active]:shadow-sm">Standard Fleet</TabsTrigger>
+                <TabsTrigger value="heavy" className="data-[state=active]:shadow-sm">Heavy Machinery</TabsTrigger>
               </TabsList>
               <div className="relative w-full max-w-xs">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -254,23 +288,23 @@ export default function MaintenanceModulePage({ company_id }: MaintenanceModuleP
                   placeholder="Search by Asset ID..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
+                  className="pl-9 h-9 border-slate-200 bg-white/80 focus-visible:ring-violet-500 shadow-sm"
                 />
               </div>
             </div>
 
-            <TabsContent value="standard" className="space-y-4">
+            <TabsContent value="standard" className="space-y-4 animate-in fade-in duration-300">
               {renderTable(standardRecords)}
             </TabsContent>
 
-            <TabsContent value="heavy" className="space-y-4">
+            <TabsContent value="heavy" className="space-y-4 animate-in fade-in duration-300">
               {renderTable(heavyRecords)}
             </TabsContent>
           </Tabs>
         </CardContent>
       </Card>
 
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog open={isModalOpen} onOpenChange={(val) => setIsModalOpen(val)}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Log New Maintenance</DialogTitle>
