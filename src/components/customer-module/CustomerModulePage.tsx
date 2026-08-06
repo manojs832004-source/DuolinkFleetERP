@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { Card, CardContent } from '../ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Select } from '../ui/select'
@@ -35,8 +35,10 @@ export default function CustomerModulePage() {
 
   const filteredCustomers = useMemo(() => {
     return customers.filter(c => {
-      const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            c.gstNumber.toLowerCase().includes(searchQuery.toLowerCase())
+      const name = c.name || ''
+      const gst = c.gstNumber || ''
+      const matchesSearch = name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            gst.toLowerCase().includes(searchQuery.toLowerCase())
       const matchesStatus = statusFilter === 'All Statuses' || c.status === statusFilter
       return matchesSearch && matchesStatus
     })
